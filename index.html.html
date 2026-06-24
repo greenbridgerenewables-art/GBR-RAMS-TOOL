@@ -1,0 +1,3180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GreenBridge Renewables – RAMS Builder</title>
+<style>
+  :root {
+    --green: #1a6b3a;
+    --green-light: #e8f5ed;
+    --green-mid: #2e8b57;
+    --amber: #d97706;
+    --red: #b91c1c;
+    --red-light: #fef2f2;
+    --amber-light: #fffbeb;
+    --blue: #1d4ed8;
+    --blue-light: #eff6ff;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --shadow: 0 1px 3px rgba(0,0,0,0.12);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--gray-100); color: var(--gray-900); font-size: 14px; }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--green);
+    color: white;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-md);
+  }
+  .app-header .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+  .app-header .logo span { color: #86efac; }
+  .app-header .subtitle { font-size: 12px; opacity: 0.8; margin-left: auto; }
+  .btn-print {
+    background: white;
+    color: var(--green);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 18px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity .15s;
+  }
+  .btn-print:hover { opacity: 0.85; }
+
+  /* ── LAYOUT ── */
+  .builder { display: flex; gap: 0; min-height: calc(100vh - 52px); }
+  .sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: white;
+    border-right: 1px solid var(--gray-200);
+    padding: 16px 0;
+    position: sticky;
+    top: 52px;
+    height: calc(100vh - 52px);
+    overflow-y: auto;
+  }
+  .sidebar-section { margin-bottom: 4px; }
+  .sidebar-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-400); padding: 8px 16px 4px; }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    font-size: 13px;
+    color: var(--gray-700);
+    transition: all .1s;
+  }
+  .sidebar-item:hover { background: var(--gray-50); color: var(--green); }
+  .sidebar-item.active { background: var(--green-light); border-left-color: var(--green); color: var(--green); font-weight: 600; }
+  .sidebar-item .icon { font-size: 15px; width: 20px; text-align: center; }
+
+  /* ── MAIN ── */
+  .main { flex: 1; padding: 24px; overflow-y: auto; }
+  .section-panel { display: none; }
+  .section-panel.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .card-header {
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-header h3 { font-size: 14px; font-weight: 700; color: var(--gray-900); }
+  .card-header .badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--green-light);
+    color: var(--green);
+  }
+  .card-body { padding: 20px; }
+
+  /* ── FORM FIELDS ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.cols-1 { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.span-2 { grid-column: span 2; }
+  .field.span-3 { grid-column: span 3; }
+  label { font-size: 11px; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.05em; }
+  input[type=text], input[type=date], select, textarea {
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--gray-900);
+    background: white;
+    transition: border-color .15s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green-mid); box-shadow: 0 0 0 3px rgba(46,139,87,0.12); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ── HAZARD SELECTION ── */
+  .hazard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hazard-card {
+    border: 2px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all .15s;
+    position: relative;
+    user-select: none;
+  }
+  .hazard-card:hover { border-color: var(--green-mid); background: var(--green-light); }
+  .hazard-card.selected { border-color: var(--green); background: var(--green-light); }
+  .hazard-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 8px; right: 10px;
+    color: var(--green);
+    font-weight: 900;
+    font-size: 14px;
+  }
+  .hazard-card .hazard-title { font-weight: 700; font-size: 12px; color: var(--gray-900); margin-bottom: 3px; }
+  .hazard-card .hazard-meta { font-size: 11px; color: var(--gray-600); }
+  .risk-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-top: 5px;
+  }
+  .risk-high { background: #fee2e2; color: #b91c1c; }
+  .risk-med { background: #fef9c3; color: #a16207; }
+  .risk-low { background: #dcfce7; color: #15803d; }
+
+  /* ── PPE CHECKLIST ── */
+  .ppe-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .ppe-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 2px solid var(--gray-200);
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    transition: all .15s;
+  }
+  .ppe-item:hover { border-color: var(--green-mid); }
+  .ppe-item.checked { border-color: var(--green); background: var(--green-light); }
+  .ppe-item input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
+  .ppe-item .ppe-label { font-size: 12px; font-weight: 600; }
+  .ppe-item .ppe-icon { font-size: 18px; flex-shrink: 0; }
+
+  /* ── METHOD STATEMENT ── */
+  .method-section { margin-bottom: 16px; }
+  .method-section-title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--green);
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--green-light);
+  }
+  .method-steps { display: flex; flex-direction: column; gap: 6px; }
+  .method-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 8px 10px;
+    background: var(--gray-50);
+    border-radius: 6px;
+    border: 1px solid var(--gray-200);
+  }
+  .method-step .step-num {
+    background: var(--green);
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .method-step .step-text { flex: 1; }
+  .method-step .step-text textarea { background: white; font-size: 12px; min-height: 50px; }
+  .btn-add-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: var(--gray-100);
+    border: 1px dashed var(--gray-300);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--gray-600);
+    font-family: inherit;
+    margin-top: 6px;
+    transition: all .15s;
+  }
+  .btn-add-step:hover { background: var(--green-light); border-color: var(--green-mid); color: var(--green); }
+  .btn-remove { background: none; border: none; color: var(--gray-400); cursor: pointer; font-size: 14px; padding: 2px; line-height: 1; }
+  .btn-remove:hover { color: var(--red); }
+
+  /* ── TOGGLE GROUPS ── */
+  .toggle-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toggle-btn {
+    padding: 7px 14px;
+    border: 2px solid var(--gray-200);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    background: white;
+    color: var(--gray-700);
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .toggle-btn:hover { border-color: var(--green-mid); color: var(--green); }
+  .toggle-btn.active { border-color: var(--green); background: var(--green-light); color: var(--green); }
+
+  /* ── SIGNATORIES TABLE ── */
+  .sig-table { width: 100%; border-collapse: collapse; }
+  .sig-table th { background: var(--gray-50); padding: 8px 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--gray-600); border: 1px solid var(--gray-200); text-align: left; }
+  .sig-table td { padding: 6px 8px; border: 1px solid var(--gray-200); }
+  .sig-table input { border: none; padding: 4px; font-size: 12px; width: 100%; }
+  .sig-table input:focus { outline: 2px solid var(--green-mid); border-radius: 3px; }
+
+  /* ── RISK MATRIX ── */
+  .matrix-table { border-collapse: collapse; font-size: 11px; }
+  .matrix-table td, .matrix-table th { border: 1px solid var(--gray-300); padding: 5px 8px; text-align: center; width: 40px; }
+  .matrix-table .score-25, .matrix-table .score-20 { background: #fecaca; color: #7f1d1d; font-weight: 700; }
+  .matrix-table .score-15, .matrix-table .score-12, .matrix-table .score-16 { background: #fef08a; color: #713f12; font-weight: 700; }
+  .matrix-table .score-10, .matrix-table .score-9, .matrix-table .score-8 { background: #fef08a; color: #713f12; }
+  .matrix-table .score-6, .matrix-table .score-5, .matrix-table .score-4, .matrix-table .score-3, .matrix-table .score-2, .matrix-table .score-1 { background: #bbf7d0; color: #14532d; }
+
+  /* ── PREVIEW PANEL ── */
+  #preview-frame {
+    background: white;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 30px;
+    font-family: Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  .preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 3px solid var(--green); padding-bottom: 12px; }
+  .preview-co-name { font-size: 20pt; font-weight: 900; color: var(--green); }
+  .preview-title { font-size: 14pt; font-weight: 800; text-align: center; background: var(--gray-900); color: white; padding: 8px; margin-bottom: 12px; }
+  .prev-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+  .prev-table td { border: 1px solid #999; padding: 5px 8px; font-size: 9pt; }
+  .prev-table td.label { background: #e8e8e8; font-weight: 700; width: 20%; }
+  .hazard-prev-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+  .hazard-prev-table th { background: var(--gray-900); color: white; padding: 5px 8px; border: 1px solid #666; font-size: 8pt; }
+  .hazard-prev-table td { border: 1px solid #bbb; padding: 4px 6px; vertical-align: top; }
+  .hazard-prev-table tr:nth-child(even) td { background: #f7f7f7; }
+
+  /* ── NOTIFICATION ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--gray-900);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all .3s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── PRINT ── */
+  /* ── RAMS PRINT ── */
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { background: white !important; margin: 0; padding: 0; }
+    .app-header, .sidebar { display: none !important; }
+    .builder { display: block !important; }
+    .main { padding: 0 !important; overflow: visible !important; }
+    .section-panel { display: none !important; }
+    #section-preview { display: block !important; }
+    #section-preview > div:first-child { display: none !important; } /* hide "RAMS Preview" heading + print button */
+    #preview-frame { padding: 0 !important; box-shadow: none !important; background: white !important; }
+    .card, .card-header { box-shadow: none !important; }
+    #ttk-print-frame { display: none !important; }
+  }
+
+  /* ── TTK PRINT MODE (body.print-ttk) ── */
+  @page.print-ttk { size: A4 landscape; margin: 10mm; }
+  @media print {
+    body.print-ttk .app-header,
+    body.print-ttk .sidebar,
+    body.print-ttk .builder { display: none !important; }
+    body.print-ttk #ttk-print-frame {
+      display: block !important;
+      position: static !important;
+      width: 100% !important;
+      background: white !important;
+    }
+  }
+
+  /* ── MISC ── */
+  .info-box {
+    background: var(--blue-light);
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #1e40af;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 8px;
+  }
+  .warn-box {
+    background: var(--amber-light);
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #92400e;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 8px;
+  }
+  .divider { border: none; border-top: 1px solid var(--gray-200); margin: 16px 0; }
+  .section-intro { font-size: 12px; color: var(--gray-600); margin-bottom: 16px; line-height: 1.5; }
+  .btn-primary {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 22px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-secondary {
+    background: white;
+    color: var(--green);
+    border: 2px solid var(--green);
+    border-radius: 7px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-secondary:hover { background: var(--green-light); }
+  .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+  .custom-hazard-row { display: grid; grid-template-columns: 1fr 60px 60px; gap: 8px; align-items: start; margin-bottom: 8px; }
+  .toggle-btn.compat-highlight {
+    border-color: var(--green-mid) !important;
+    background: var(--green-light) !important;
+  }
+  .toggle-btn.compat-dim {
+    opacity: 0.4;
+  }
+  .toggle-btn.compat-dim:hover {
+    opacity: 1;
+  }
+  /* ══════════════════════════════════════════════
+     IPAD / TABLET RESPONSIVE  (≤1024px)
+  ══════════════════════════════════════════════ */
+
+  /* Hamburger button — hidden on desktop */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 8px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+  }
+  .hamburger span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: white;
+    border-radius: 2px;
+    transition: all .25s;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* Sidebar overlay */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 149;
+  }
+
+  @media (max-width: 1024px) {
+
+    /* ── HEADER ── */
+    .app-header {
+      padding: 10px 14px;
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    .app-header .subtitle { display: none; }
+    .hamburger { display: flex; }
+    .btn-print { font-size: 11px; padding: 7px 12px; }
+    .app-header > div[style*="display:flex;gap:8px"] { gap: 6px !important; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 280px !important;
+      min-width: 280px !important;
+      height: 100vh;
+      z-index: 150;
+      transition: left .28s ease;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.25);
+      padding-top: 60px;
+    }
+    .sidebar.open { left: 0; }
+    .sidebar-overlay.open { display: block; }
+
+    /* ── BUILDER ── */
+    .builder { display: block; }
+    .main { padding: 12px; }
+
+    /* ── FORMS ── */
+    .form-grid { grid-template-columns: 1fr !important; gap: 10px; }
+    .form-grid.cols-3 { grid-template-columns: 1fr !important; }
+    .field.span-2, .field.span-3 { grid-column: span 1 !important; }
+    input[type=text], input[type=date], input[type=datetime-local], select, textarea {
+      font-size: 16px !important; /* prevents iOS zoom on focus */
+      padding: 11px 12px;
+      min-height: 44px;
+    }
+    textarea { min-height: 90px; }
+    label { font-size: 12px; }
+
+    /* ── TOGGLE BUTTONS ── */
+    .toggle-group { gap: 8px; }
+    .toggle-btn {
+      padding: 11px 16px;
+      font-size: 13px;
+      min-height: 44px;
+    }
+
+    /* ── HAZARD GRID ── */
+    .hazard-grid { grid-template-columns: 1fr !important; }
+    .hazard-card { padding: 14px 16px; }
+    .hazard-card .hazard-title { font-size: 13px; }
+
+    /* ── PPE GRID ── */
+    .ppe-grid { grid-template-columns: 1fr 1fr !important; }
+    .ppe-item { padding: 12px 10px; min-height: 44px; }
+    .ppe-item .ppe-label { font-size: 12px; }
+
+    /* ── CARDS ── */
+    .card-header { padding: 12px 14px; }
+    .card-header h3 { font-size: 14px; }
+    .card-body { padding: 14px; }
+
+    /* ── METHOD STEPS ── */
+    .method-step { gap: 8px; }
+    .method-step .step-text textarea { font-size: 14px !important; min-height: 70px; }
+    .btn-add-step { padding: 10px 14px; font-size: 13px; min-height: 44px; width: 100%; justify-content: center; }
+
+    /* ── SIGNATURE PAD ── */
+    #sig-pad-canvas { height: 140px !important; }
+
+    /* ── SIGNATURE TABLE ── */
+    .sig-table th, .sig-table td { padding: 4px 6px; font-size: 12px; }
+    .sig-table input { font-size: 14px !important; }
+
+    /* ── BUTTONS ── */
+    .btn-primary, .btn-secondary {
+      padding: 12px 18px;
+      font-size: 14px;
+      min-height: 44px;
+    }
+    .btn-row { flex-direction: column; gap: 10px; }
+    .btn-row .btn-primary, .btn-row .btn-secondary { width: 100%; justify-content: center; }
+
+    /* ── PREVIEW ── */
+    #preview-frame { font-size: 9pt; overflow-x: auto; }
+
+    /* ── SIDEBAR ITEMS ── */
+    .sidebar-item { padding: 13px 16px; font-size: 14px; min-height: 44px; }
+    .sidebar-label { padding: 10px 16px 5px; }
+
+    /* ── TOAST ── */
+    .toast { bottom: 16px; right: 16px; left: 16px; text-align: center; }
+
+    /* ── SECTION INTRO ── */
+    .section-intro { font-size: 13px; }
+
+    /* ── INFO / WARN BOXES ── */
+    .info-box, .warn-box { font-size: 13px; }
+
+    /* ── CUSTOM HAZARD GRID ── */
+    .custom-hazard-row { grid-template-columns: 1fr; gap: 6px; }
+  }
+
+  /* Portrait phone fallback (≤600px) */
+  @media (max-width: 600px) {
+    .ppe-grid { grid-template-columns: 1fr !important; }
+    .btn-print { display: none; } /* hide secondary print btns in header on phone */
+  }
+
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <button class="hamburger" id="hamburger-btn" onclick="toggleSidebar()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div id="header-logo-wrap" style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="document.getElementById('logo-upload-input').click()" title="Click to upload company logo">
+    <img id="header-logo-img" src="" alt="Logo" style="height:40px;width:auto;display:none;filter:brightness(0) invert(1)">
+    <div id="header-logo-placeholder" style="height:36px;padding:0 10px;border:2px dashed rgba(255,255,255,0.4);border-radius:6px;display:flex;align-items:center;gap:8px;font-size:12px;opacity:.8">
+      <span>📁</span> Upload Logo
+    </div>
+    <input type="file" id="logo-upload-input" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+  </div>
+  <div style="font-size:13px;font-weight:600;opacity:.9;margin-left:6px">RAMS Builder</div>
+  <div class="subtitle">Risk Assessment &amp; Method Statement Generator</div>
+  <div style="display:flex;gap:8px;margin-left:auto;align-items:center">
+    <button class="btn-print" onclick="saveJSON()" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.4)">💾 Save JSON</button>
+    <button class="btn-print" onclick="document.getElementById('loadFileInput').click()" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.4)">📂 Load JSON</button>
+    <input type="file" id="loadFileInput" accept=".json" style="display:none" onchange="loadJSON(event)">
+    <button class="btn-print" onclick="generateAndPrint()">🖨 Generate &amp; Print RAMS</button>
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="builder">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Document Setup</div>
+      <div class="sidebar-item active" onclick="showSection('project',this)"><span class="icon">📋</span> Project Details</div>
+      <div class="sidebar-item" onclick="showSection('jobtype',this)"><span class="icon">⚙️</span> Job &amp; Roof Type</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Risk Assessment</div>
+      <div class="sidebar-item" onclick="showSection('hazards',this)"><span class="icon">⚠️</span> Hazard Selection</div>
+      <div class="sidebar-item" onclick="showSection('custom-hazard',this)"><span class="icon">✏️</span> Custom Hazards</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Method Statement</div>
+      <div class="sidebar-item" onclick="showSection('method',this)"><span class="icon">📝</span> Method Statement</div>
+      <div class="sidebar-item" onclick="showSection('access',this)"><span class="icon">🚪</span> Access &amp; Egress</div>
+      <div class="sidebar-item" onclick="showSection('ppe',this)"><span class="icon">🦺</span> PPE Requirements</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Site Info</div>
+      <div class="sidebar-item" onclick="showSection('emergency',this)"><span class="icon">🏥</span> Emergency Info</div>
+      <div class="sidebar-item" onclick="showSection('personnel',this)"><span class="icon">👷</span> Personnel &amp; Sign-Off</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">H&amp;S Compliance</div>
+      <div class="sidebar-item" onclick="showSection('dra',this)"><span class="icon">🔄</span> Dynamic Risk Assessment</div>
+      <div class="sidebar-item" onclick="showSection('toolbox',this)"><span class="icon">🗣️</span> Toolbox Talk Record</div>
+      <div class="sidebar-item" onclick="showSection('competence',this)"><span class="icon">🎓</span> Competence &amp; Training</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Output</div>
+      <div class="sidebar-item" onclick="showSection('preview',this)"><span class="icon">👁</span> Preview RAMS</div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- ══════════════════════════════════════ PROJECT DETAILS ══════════════════════════════════════ -->
+    <div class="section-panel active" id="section-project">
+      <div class="card">
+        <div class="card-header"><h3>📋 Project Details</h3><span class="badge">Page 1 Header</span></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field">
+              <label>Client Name</label>
+              <input type="text" id="client" placeholder="e.g. K AND TEMS">
+            </div>
+            <div class="field">
+              <label>Job Number</label>
+              <input type="text" id="jobnum" placeholder="e.g. GBR4142">
+            </div>
+            <div class="field span-2">
+              <label>Project / Site Name</label>
+              <input type="text" id="project" placeholder="e.g. THE BRINDLEY">
+            </div>
+            <div class="field span-2">
+              <label>Site Address (Full)</label>
+              <input type="text" id="address" placeholder="e.g. Unit 4, Business Park, Manchester, M1 2AB">
+            </div>
+            <div class="field">
+              <label>Location / Town</label>
+              <input type="text" id="location" placeholder="e.g. Manchester">
+            </div>
+            <div class="field">
+              <label>Description of Works</label>
+              <input type="text" id="descworks" placeholder="e.g. PV Installation including electrical works">
+            </div>
+            <div class="field">
+              <label>Assessment Date</label>
+              <input type="date" id="assessdate">
+            </div>
+            <div class="field">
+              <label>Review Date</label>
+              <input type="date" id="reviewdate">
+            </div>
+            <div class="field">
+              <label>Start Date</label>
+              <input type="date" id="startdate">
+            </div>
+            <div class="field">
+              <label>Finish Date (or TBC)</label>
+              <input type="text" id="finishdate" placeholder="TBC">
+            </div>
+            <div class="field">
+              <label>Work Hours</label>
+              <input type="text" id="workhours" value="0800 - 1600">
+            </div>
+            <div class="field">
+              <label>Site Contact Name</label>
+              <input type="text" id="sitecontact" placeholder="e.g. John Smith – Site Manager">
+            </div>
+            <div class="field">
+              <label>Site Contact Mobile</label>
+              <input type="text" id="sitecontactmob" placeholder="e.g. 07700 900000">
+            </div>
+            <div class="field">
+              <label>Scaffold Details / Contact</label>
+              <input type="text" id="scaffold" placeholder="N/A or contractor name">
+            </div>
+            <div class="field">
+              <label>Supplier Details</label>
+              <input type="text" id="suppliers" placeholder="e.g. Solen, Waxmans">
+            </div>
+            <div class="field">
+              <label>Site Environment – Structure Type</label>
+              <select id="structtype">
+                <option>Commercial</option>
+                <option>New Build – Commercial</option>
+                <option>New Build – Residential</option>
+                <option>Industrial</option>
+                <option>Educational</option>
+                <option>Healthcare / Public Sector</option>
+                <option>Residential</option>
+                <option>Mixed Use</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Surrounding Land Use</label>
+              <input type="text" id="landuse" placeholder="e.g. Commercial / Residential">
+            </div>
+            <div class="field">
+              <label>Produced By</label>
+              <input type="text" id="producedby" value="Andrew Connell">
+            </div>
+            <div class="field">
+              <label>Approved By</label>
+              <input type="text" id="approvedby" value="TO BE APPROVED ON SITE">
+            </div>
+            <div class="field span-2">
+              <label>Health &amp; Safety Responsibility</label>
+              <input type="text" id="hs-responsibility" value="Chris Acton – GreenBridge Renewables Director | Andrew Connell – H&amp;S Advisor / SSSTS" placeholder="Name – Role | Name – Role">
+            </div>
+          </div>
+
+          <hr class="divider">
+          <div class="form-grid">
+            <div class="field span-2">
+              <label>Personnel Involved (one per line)</label>
+              <textarea id="personnel" rows="4" placeholder="CHRIS ACTON – Emergency Contact – 07718958829&#10;GRAHAM EVANS&#10;SIMON MCALL"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="showSection('jobtype',document.querySelectorAll('.sidebar-item')[1])">Next: Job &amp; Roof Type →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ JOB TYPE ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-jobtype">
+      <div class="card">
+        <div class="card-header"><h3>⚙️ Job &amp; Roof Type</h3><span class="badge">Auto-populates Method Statement</span></div>
+        <div class="card-body">
+          <p class="section-intro">Select the roof type and mounting system. This pre-populates the Job Specification and Method Statement. You can edit everything on the Method Statement screen.</p>
+
+          <div class="form-grid cols-1">
+            <div class="field">
+              <label>Job Type</label>
+              <div class="toggle-group" id="jobtypegroup">
+                <button class="toggle-btn active" onclick="setToggle('jobtype','construction',this)">🏗 Construction (M&amp;E provide AC feed)</button>
+                <button class="toggle-btn" onclick="setToggle('jobtype','private',this)">🏠 Private Commercial (GBR do all electrical)</button>
+                <button class="toggle-btn" onclick="setToggle('jobtype','domestic',this)">🏡 Domestic</button>
+                <button class="toggle-btn" onclick="setToggle('jobtype','battery',this)">🔋 Battery Storage (BESS)</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Roof Type</label>
+              <div class="toggle-group" id="rooftypegroup">
+                <button class="toggle-btn active" onclick="setRoofType('flat',this)">🏢 Flat Roof</button>
+                <button class="toggle-btn" onclick="setRoofType('green-roof',this)">🌿 Green Roof</button>
+                <button class="toggle-btn" onclick="setRoofType('pitched-tile',this)">🏠 Pitched – Tile</button>
+                <button class="toggle-btn" onclick="setRoofType('pitched-slate',this)">🏚 Pitched – Slate</button>
+                <button class="toggle-btn" onclick="setRoofType('trapezoidal',this)">🏭 Trap Roof</button>
+                <button class="toggle-btn" onclick="setRoofType('standing-seam',this)">⚙️ Standing Seam</button>
+                <button class="toggle-btn" onclick="setRoofType('wall-facade',this)">🧱 Wall Façade</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Mounting System</label>
+              <div class="toggle-group" id="mountsysgroup">
+                <button class="toggle-btn active" onclick="setToggle('mountsys','vdv-l10',this)">VDV L10 (Ballasted)</button>
+                <button class="toggle-btn" onclick="setToggle('mountsys','hook-tile',this)">Tile Roof Hooks</button>
+                <button class="toggle-btn" onclick="setToggle('mountsys','hook-slate',this)">Slate Roof Hooks</button>
+                <button class="toggle-btn" onclick="setToggle('mountsys','standing-seam-clamps',this)">Standing Seam Clamps</button>
+                <button class="toggle-btn" onclick="setToggle('mountsys','trap-rail',this)">Trap Roof Rail</button>
+                <button class="toggle-btn" onclick="setToggle('mountsys','bauder-xl',this)">Bauder XL</button>
+                <button class="toggle-btn" onclick="setToggle('mountsys','bauder-bio',this)">Bauder Bio</button>
+                <button class="toggle-btn" onclick="setToggle('mountsys','other-mount',this)">Other</button>
+              </div>
+            </div>
+            <div class="field" id="other-mount-field" style="display:none">
+              <label>Specify Mounting System</label>
+              <input type="text" id="other-mount-text" placeholder="Describe mounting system">
+            </div>
+            <div class="field">
+              <label>Access to Height Method</label>
+              <div class="toggle-group" id="heightaccessgroup">
+                <button class="toggle-btn active" onclick="setToggle('heightaccess','scaffold',this)">Scaffold</button>
+                <button class="toggle-btn" onclick="setToggle('heightaccess','mewp',this)">MEWP</button>
+                <button class="toggle-btn" onclick="setToggle('heightaccess','permanent',this)">Permanent Roof Access</button>
+                <button class="toggle-btn" onclick="setToggle('heightaccess','mobile-tower',this)">Mobile Tower</button>
+                <button class="toggle-btn" onclick="setToggle('heightaccess','mansafe',this)">Man Safe System</button>
+                <button class="toggle-btn" onclick="setToggle('heightaccess','ladder',this)">Ladder (Domestic)</button>
+                <button class="toggle-btn" onclick="setToggle('heightaccess','telehandler',this)">Telehandler / Crane</button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="divider">
+          <div class="form-grid">
+            <div class="field">
+              <label>Panel Weight (kg)</label>
+              <input type="text" id="panelweight" placeholder="e.g. 20.3">
+            </div>
+            <div class="field">
+              <label>Inverter Details</label>
+              <input type="text" id="inverterdetail" placeholder="e.g. Solis 40kW">
+            </div>
+            <div class="field">
+              <label>System Size (kWp)</label>
+              <input type="text" id="systemsize" placeholder="e.g. 99.6">
+            </div>
+            <div class="field">
+              <label>Lifting Method (to roof)</label>
+              <input type="text" id="liftingmethod" placeholder="e.g. On-site telehandler / gin wheel">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="showSection('project',document.querySelectorAll('.sidebar-item')[0])">← Back</button>
+        <button class="btn-primary" onclick="showSection('hazards',document.querySelectorAll('.sidebar-item')[2])">Next: Hazard Selection →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ HAZARDS ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-hazards">
+      <div class="card">
+        <div class="card-header"><h3>⚠️ Hazard Selection</h3><span class="badge">Part A – Risk Assessment</span></div>
+        <div class="card-body">
+          <p class="section-intro">Tick all hazards applicable to this project. Each selected hazard will auto-populate the risk assessment table with pre-written control measures.</p>
+          <div class="hazard-grid" id="hazard-grid"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="showSection('jobtype',document.querySelectorAll('.sidebar-item')[1])">← Back</button>
+        <button class="btn-primary" onclick="showSection('custom-hazard',document.querySelectorAll('.sidebar-item')[3])">Next: Custom Hazards →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ CUSTOM HAZARDS ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-custom-hazard">
+      <div class="card">
+        <div class="card-header"><h3>✏️ Custom / Site-Specific Hazards</h3><span class="badge">Manual Entry</span></div>
+        <div class="card-body">
+          <p class="section-intro">Add any site-specific hazards not covered by the standard list. Enter hazard, persons at risk, and choose initial/residual risk ratings.</p>
+          <div id="custom-hazards-container"></div>
+          <button class="btn-add-step" onclick="addCustomHazard()">＋ Add Custom Hazard</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="showSection('hazards',document.querySelectorAll('.sidebar-item')[2])">← Back</button>
+        <button class="btn-primary" onclick="buildMethodAndGo()">Next: Method Statement →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ METHOD STATEMENT ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-method">
+      <div class="card">
+        <div class="card-header"><h3>📝 Method Statement</h3><span class="badge">Part B – Editable</span></div>
+        <div class="card-body">
+          <div class="info-box">ℹ️ This method statement has been pre-populated based on your roof/job type selections. Edit any section as needed for site-specific requirements.</div>
+
+          <div class="form-grid cols-1" style="margin-bottom:16px">
+            <div class="field">
+              <label>Job Specification (auto-generated – edit as required)</label>
+              <textarea id="jobspec" rows="4"></textarea>
+            </div>
+            <div class="field">
+              <label>Weights – Panel / Mounting / Inverter</label>
+              <input type="text" id="weights" placeholder="e.g. Panel – 20.3KG, Mounting – varies, Inverter – 40KW">
+            </div>
+          </div>
+
+          <div id="method-sections-container"></div>
+
+          <button class="btn-add-step" onclick="addMethodSection()">＋ Add Custom Method Section</button>
+
+          <hr class="divider">
+          <div style="background:var(--blue-light);border:1px solid #bfdbfe;border-radius:10px;overflow:hidden;margin-top:4px">
+            <div style="background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:14px 20px;display:flex;align-items:center;gap:10px">
+              <h3 style="font-size:14px;font-weight:700">🗺️ PV Layout Drawing</h3>
+              <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:#dbeafe;color:#1d4ed8">Appears in Printed RAMS</span>
+            </div>
+            <div style="padding:20px">
+              <p class="section-intro">Upload a JPEG/PNG of the PV system layout drawing. This will be embedded into Part B of the printed RAMS.</p>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <input type="file" id="pvlayout-input" accept="image/jpeg,image/png,image/jpg" style="display:none" onchange="handlePVLayout(event)">
+                <button class="btn-secondary" onclick="document.getElementById('pvlayout-input').click()">📎 Upload PV Layout Image</button>
+                <button class="btn-secondary" id="pvlayout-clear" onclick="clearPVLayout()" style="display:none;color:var(--red);border-color:var(--red)">✕ Remove Image</button>
+              </div>
+              <div id="pvlayout-preview" style="margin-top:12px;display:none">
+                <div style="font-size:11px;font-weight:700;color:var(--gray-600);text-transform:uppercase;margin-bottom:6px">Preview:</div>
+                <img id="pvlayout-img" src="" alt="PV Layout" style="max-width:100%;max-height:380px;border:1px solid var(--gray-200);border-radius:6px;display:block">
+                <div style="font-size:11px;color:var(--gray-400);margin-top:4px" id="pvlayout-filename"></div>
+              </div>
+              <div id="pvlayout-caption-wrap" style="margin-top:10px;display:none">
+                <label style="font-size:11px;font-weight:700;color:var(--gray-600);text-transform:uppercase;display:block;margin-bottom:5px">Image Caption (printed below drawing)</label>
+                <input type="text" id="pvlayout-caption" placeholder="e.g. PV System Layout – 99.6 kWp Array – Roof Plan">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="showSection('custom-hazard',document.querySelectorAll('.sidebar-item')[3])">← Back</button>
+        <button class="btn-primary" onclick="showSection('access',document.querySelectorAll('.sidebar-item')[4])">Next: Access &amp; Egress →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ ACCESS ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-access">
+      <div class="card">
+        <div class="card-header"><h3>🚪 Access &amp; Egress</h3><span class="badge">Editable</span></div>
+        <div class="card-body">
+          <div class="form-grid cols-1">
+            <div class="field">
+              <label>Roof Access Description</label>
+              <textarea id="access-desc" rows="3" placeholder="e.g. Access to roof is via the designated permanent staircase on the north elevation. MEWP deployed in east car park for materials lifting."></textarea>
+            </div>
+            <div class="field">
+              <label>Vehicle / Site Access</label>
+              <textarea id="vehicle-access" rows="2" placeholder="e.g. All vehicles to park in designated bay in north car park. Telehandler access via gates on south side."></textarea>
+            </div>
+            <div class="field">
+              <label>Emergency Escape Route</label>
+              <textarea id="escape-route" rows="2" placeholder="e.g. In an emergency, operatives to descend via staircase and assemble at designated muster point."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="showSection('method',document.querySelectorAll('.sidebar-item')[4])">← Back</button>
+        <button class="btn-primary" onclick="showSection('ppe',document.querySelectorAll('.sidebar-item')[5])">Next: PPE →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ PPE ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-ppe">
+      <div class="card">
+        <div class="card-header"><h3>🦺 PPE Requirements</h3><span class="badge">Tick List</span></div>
+        <div class="card-body">
+          <p class="section-intro">Select all mandatory PPE for this project. Items will print in the RAMS document.</p>
+          <div class="ppe-grid" id="ppe-grid"></div>
+          <hr class="divider">
+          <div class="field">
+            <label>Additional PPE Notes</label>
+            <textarea id="ppe-notes" rows="2" placeholder="e.g. Fall arrest harness &amp; inertia reel mandatory for all roof-level work."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="showSection('access',document.querySelectorAll('.sidebar-item')[5])">← Back</button>
+        <button class="btn-primary" onclick="showSection('emergency',document.querySelectorAll('.sidebar-item')[6])">Next: Emergency Info →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ EMERGENCY ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-emergency">
+      <div class="card">
+        <div class="card-header"><h3>🏥 Emergency Information</h3></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field">
+              <label>First Aider (on site)</label>
+              <input type="text" id="firstaider" placeholder="TBC – on site">
+            </div>
+            <div class="field">
+              <label>First Aid Box Location</label>
+              <input type="text" id="firstaidbox" value="Company Vehicles">
+            </div>
+            <div class="field span-2">
+              <label>Nearest Hospital (Name, Address, Distance)</label>
+              <input type="text" id="hospital" placeholder="e.g. Manchester Royal Infirmary, Oxford Rd, Manchester M13 9WL – 2.5 miles">
+            </div>
+            <div class="field">
+              <label>Emergency Contact – GBR</label>
+              <input type="text" id="emergcontact" value="Chris Acton – 07718958829">
+            </div>
+            <div class="field">
+              <label>Site Emergency Contact</label>
+              <input type="text" id="siteemerg" placeholder="Site Manager name and number">
+            </div>
+            <div class="field span-2">
+              <label>Fire Assembly Point</label>
+              <input type="text" id="assemblypoint" placeholder="e.g. North car park – as per site induction">
+            </div>
+            <div class="field span-2">
+              <label>Site Welfare Facilities</label>
+              <input type="text" id="site-welfare" placeholder="e.g. Welfare facilities available on site – as per site induction" value="Welfare facilities available on site – as per site induction">
+            </div>
+            <div class="field span-2">
+              <label>Review Procedure</label>
+              <textarea id="review-procedure" rows="2">This RAMS will be subject to ongoing review with regard to its suitability in respect to changing site conditions, work scope and risk assessment review. The Site Supervisor will communicate with the Project Manager to ensure that required updates and modifications are carried out and implemented. RAMS reviewed monthly by the Supervisor and Project Manager.</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="showSection('ppe',document.querySelectorAll('.sidebar-item')[5])">← Back</button>
+        <button class="btn-primary" onclick="showSection('personnel',document.querySelectorAll('.sidebar-item')[7])">Next: Personnel &amp; Sign-Off →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ PERSONNEL ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-personnel">
+      <div class="card">
+        <div class="card-header"><h3>👷 Sign-Off &amp; Distribution</h3></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field">
+              <label>Director / Approved By</label>
+              <input type="text" id="director" value="Chris Acton">
+            </div>
+            <div class="field">
+              <label>RAMS Produced By</label>
+              <input type="text" id="ramsproducer" value="Andrew Connell">
+            </div>
+            <div class="field">
+              <label>Approval Date</label>
+              <input type="date" id="approvaldate">
+            </div>
+            <div class="field">
+              <label>Version Number <span style="color:var(--green);font-size:10px">(used in filename when saving)</span></label>
+              <input type="text" id="version" value="v1" placeholder="e.g. v1, v2, v3">
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <!-- SIGNATURE PAD -->
+          <div style="margin-bottom:16px">
+            <label style="font-size:11px;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:8px">
+              RAMS Produced By — Signature
+            </label>
+            <div style="border:2px solid var(--gray-300);border-radius:8px;background:#fafafa;position:relative;display:inline-block;width:100%;max-width:480px">
+              <canvas id="sig-pad-canvas" width="480" height="120"
+                style="display:block;cursor:crosshair;border-radius:6px;touch-action:none;width:100%;height:120px">
+              </canvas>
+              <div id="sig-pad-placeholder" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12px;color:var(--gray-400);pointer-events:none;white-space:nowrap">
+                ✍️ Sign here
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn-secondary" onclick="clearSigPad()" style="font-size:12px;padding:6px 14px">✕ Clear</button>
+              <span id="sig-pad-status" style="font-size:11px;color:var(--gray-400);align-self:center"></span>
+            </div>
+          </div>
+
+          <hr class="divider">
+          <h4 style="font-size:13px;margin-bottom:10px;color:var(--gray-700)">Site Operative Sign-Off Table</h4>
+          <table class="sig-table" id="sig-table">
+            <thead><tr><th style="width:40%">Full Name</th><th style="width:40%">Signature</th><th style="width:20%">Date</th></tr></thead>
+            <tbody id="sig-tbody"></tbody>
+          </table>
+          <button class="btn-add-step" onclick="addSigRow()" style="margin-top:8px">＋ Add Row</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="showSection('emergency',document.querySelectorAll('.sidebar-item')[6])">← Back</button>
+        <button class="btn-primary" onclick="showSection('dra',document.querySelectorAll('.sidebar-item')[8])">Next: Dynamic Risk Assessment →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ DYNAMIC RISK ASSESSMENT ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-dra">
+      <div class="card">
+        <div class="card-header"><h3>🔄 Dynamic Risk Assessment (DRA)</h3><span class="badge">CDM 2015 / WAH 2005</span></div>
+        <div class="card-body">
+          <div class="warn-box">⚠️ A DRA must be carried out any time site conditions change from those described in this RAMS. All operatives have a duty to stop work and raise a DRA if they identify a new or changed hazard.</div>
+          <div class="form-grid cols-1">
+            <div class="field">
+              <label>Known Site-Specific Hazards / Constraints</label>
+              <textarea id="dra-site-hazards" rows="3" placeholder="e.g. Low overhead cables on east side of roof. Roof hatch shared with live building – co-ordinate with FM. Adjacent unit occupied."></textarea>
+            </div>
+            <div class="field">
+              <label>Permit to Work Requirements</label>
+              <div class="toggle-group" id="ptw-group" style="flex-wrap:wrap;gap:8px">
+                <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:none;cursor:pointer;border:2px solid var(--gray-200);border-radius:6px;padding:6px 12px" id="ptw-excavation"><input type="checkbox" value="excavation" style="accent-color:var(--green)"> Excavation</label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:none;cursor:pointer;border:2px solid var(--gray-200);border-radius:6px;padding:6px 12px"><input type="checkbox" value="hot-works" style="accent-color:var(--green)"> Hot Works</label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:none;cursor:pointer;border:2px solid var(--gray-200);border-radius:6px;padding:6px 12px"><input type="checkbox" value="electrical-isolation" style="accent-color:var(--green)"> Electrical Isolation</label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:none;cursor:pointer;border:2px solid var(--gray-200);border-radius:6px;padding:6px 12px"><input type="checkbox" value="confined-space" style="accent-color:var(--green)"> Confined Space Entry</label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:none;cursor:pointer;border:2px solid var(--gray-200);border-radius:6px;padding:6px 12px"><input type="checkbox" value="working-at-height" style="accent-color:var(--green)"> Working at Height (Permit)</label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:none;cursor:pointer;border:2px solid var(--gray-200);border-radius:6px;padding:6px 12px"><input type="checkbox" value="asbestos" style="accent-color:var(--green)"> Asbestos Disturbance</label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;text-transform:none;cursor:pointer;border:2px solid var(--gray-200);border-radius:6px;padding:6px 12px"><input type="checkbox" value="live-systems" style="accent-color:var(--green)"> Work on Live Systems</label>
+              </div>
+            </div>
+            <div class="field">
+              <label>Induction Requirements for This Site</label>
+              <textarea id="dra-induction" rows="2" placeholder="e.g. Full site induction with site manager prior to works. Online pre-induction via client portal required. Photo ID required at gate."></textarea>
+            </div>
+            <div class="field">
+              <label>Environmental / Sensitive Area Constraints</label>
+              <textarea id="dra-environment" rows="2" placeholder="e.g. School in operation – no noisy works 09:00–15:30. Hospital site – emergency access must remain clear at all times."></textarea>
+            </div>
+            <div class="field">
+              <label>DRA Trigger Conditions (what would cause work to stop)</label>
+              <textarea id="dra-triggers" rows="3" placeholder="e.g. Wind speed exceeds 23mph. Any discovery of suspected asbestos. Any structural movement or unusual deflection noted. Any overhead lines encroached. Unexpected presence of the public within the exclusion zone."></textarea>
+            </div>
+            <div class="field">
+              <label>Escalation Contact if DRA Required on Site</label>
+              <input type="text" id="dra-escalation" placeholder="e.g. Chris Acton – Director – 07718 958829. If unavailable: H&S Advisor – TBC">
+            </div>
+          </div>
+          <hr class="divider">
+          <div class="warn-box">⚠️ <strong>CDM 2015 Duty:</strong> The Principal Contractor must ensure the Construction Phase Plan (CPP) is updated if scope of works changes materially from that described in this RAMS.</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="showSection('personnel',document.querySelectorAll('.sidebar-item')[7])">← Back</button>
+        <button class="btn-primary" onclick="showSection('toolbox',document.querySelectorAll('.sidebar-item')[9])">Next: Toolbox Talk →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ TOOLBOX TALK ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-toolbox">
+      <div class="card">
+        <div class="card-header">
+          <h3>🗣️ Toolbox Talk Record</h3>
+          <span class="badge">Pre-Start Briefing</span>
+          <button class="btn-primary" onclick="printToolboxTalk()" style="margin-left:auto;font-size:12px;padding:7px 16px">🖨 Print Toolbox Talk PDF</button>
+        </div>
+        <div class="card-body">
+          <div class="info-box">ℹ️ This RAMS must be briefed to all operatives before work commences. The toolbox talk record documents that briefing has taken place. This is a legal requirement under CDM 2015 and is evidence of compliance.</div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Toolbox Talk Delivered By</label>
+              <input type="text" id="ttk-deliveredby" placeholder="Full name of person delivering the brief">
+            </div>
+            <div class="field">
+              <label>Date &amp; Time of Briefing</label>
+              <input type="datetime-local" id="ttk-datetime">
+            </div>
+            <div class="field span-2">
+              <label>Location of Briefing</label>
+              <input type="text" id="ttk-location" placeholder="e.g. Site canteen / car park / welfare cabin">
+            </div>
+            <div class="field span-2">
+              <label>Key Points Covered (tick all discussed)</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px" id="ttk-checklist">
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-scope" style="accent-color:var(--green)"> Scope of works &amp; job specification</label>
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-hazards" style="accent-color:var(--green)"> Identified hazards and control measures</label>
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-ppe" style="accent-color:var(--green)"> PPE requirements</label>
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-emergency" style="accent-color:var(--green)"> Emergency procedures &amp; muster point</label>
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-access" style="accent-color:var(--green)"> Access &amp; egress routes</label>
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-hospital" style="accent-color:var(--green)"> Nearest A&amp;E hospital location</label>
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-firstaid" style="accent-color:var(--green)"> First aider and first aid kit location</label>
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-permits" style="accent-color:var(--green)"> Site rules and permit requirements</label>
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-dc" style="accent-color:var(--green)"> Live DC voltage awareness (PV)</label>
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-wah" style="accent-color:var(--green)"> Working at height controls</label>
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-dra" style="accent-color:var(--green)"> Dynamic risk assessment process</label>
+                <label style="display:flex;gap:8px;align-items:center;font-size:12px;cursor:pointer"><input type="checkbox" id="ttk-chk-swa" style="accent-color:var(--green)"> Stop Work Authority – any operative can stop</label>
+              </div>
+            </div>
+            <div class="field span-2">
+              <label>Additional Notes from Briefing</label>
+              <textarea id="ttk-notes" rows="2" placeholder="Any site-specific points raised during the briefing, operatives' questions, or changes agreed."></textarea>
+            </div>
+          </div>
+          <hr class="divider">
+          <h4 style="font-size:13px;margin-bottom:6px;color:var(--gray-700)">⚠️ Stop Work Authority Declaration</h4>
+          <div style="background:#fef9c3;border:1px solid #fcd34d;border-radius:8px;padding:12px 14px;font-size:12px;color:#78350f;margin-bottom:12px">
+            All operatives have been informed that they have the authority — and the DUTY — to stop work immediately if they identify a hazard not covered by this RAMS, or if site conditions change in a way that makes it unsafe to continue. Any operative stopping work will not face disciplinary action for doing so in good faith.
+          </div>
+          <p style="font-size:12px;color:var(--gray-600);margin-bottom:8px">All attendees sign below to confirm they have received and understood this toolbox talk:</p>
+          <table class="sig-table" id="ttk-sig-table">
+            <thead><tr><th style="width:35%">Full Name</th><th style="width:35%">Signature</th><th style="width:15%">Date</th><th style="width:15%">Company</th></tr></thead>
+            <tbody id="ttk-sig-tbody"></tbody>
+          </table>
+          <button class="btn-add-step" onclick="addTTKRow()" style="margin-top:8px">＋ Add Row</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="showSection('dra',document.querySelectorAll('.sidebar-item')[8])">← Back</button>
+        <button class="btn-primary" onclick="printToolboxTalk()" style="background:var(--blue)">🖨 Print Toolbox Talk PDF</button>
+        <button class="btn-primary" onclick="showSection('competence',document.querySelectorAll('.sidebar-item')[10])">Next: Competence &amp; Training →</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ TOOLBOX TALK PRINT FRAME (hidden, print-only) ══════════════════════════════ -->
+    <div id="ttk-print-frame" style="display:none"></div>
+
+    <!-- ══════════════════════════════════════ COMPETENCE ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-competence">
+      <div class="card">
+        <div class="card-header"><h3>🎓 Competence &amp; Training Register</h3><span class="badge">MCS / CDM 2015</span></div>
+        <div class="card-body">
+          <div class="info-box">ℹ️ MCS MIS 3002 requires that all installers hold current, relevant qualifications. CDM 2015 requires the Principal Contractor to check competence before operatives start work. Record key certifications here.</div>
+          <div class="form-grid cols-1">
+            <div class="field">
+              <label>MCS Lead Installer / Nominated Supervisor</label>
+              <input type="text" id="comp-mcs-lead" placeholder="Full name – MCS Cert number – Expiry date">
+            </div>
+            <div class="field">
+              <label>Electrically Qualified Person (BS 7671 / NAPIT / ECS)</label>
+              <input type="text" id="comp-electrician" placeholder="Full name – ECS Gold Card / NAPIT reg / City &amp; Guilds 2391 – Expiry">
+            </div>
+            <div class="field">
+              <label>SSSTS Qualified Supervisor</label>
+              <input type="text" id="comp-sssts" placeholder="Full name – SSSTS cert number – Expiry e.g. Graham Evans – SSSTS – 07/2027">
+            </div>
+            <div class="field">
+              <label>Second SSSTS / H&amp;S Advisor</label>
+              <input type="text" id="comp-sssts2" placeholder="Full name – SSSTS / SMSTS cert – Expiry">
+            </div>
+          </div>
+          <hr class="divider" style="margin:12px 0">
+          <div class="form-grid cols-1">
+            <div class="field">
+              <label>Required Certifications Checklist</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--green);margin-top:2px"> Working at Height training (within 12 months)</label>
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--green);margin-top:2px"> Manual Handling training</label>
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--green);margin-top:2px"> First Aid at Work (FAW or EFAW)</label>
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--green);margin-top:2px"> Asbestos Awareness (Cat A)</label>
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--green);margin-top:2px"> IPAF (if MEWP in use)</label>
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--green);margin-top:2px"> CSCS / CPCS card (if principal contractor requires)</label>
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--green);margin-top:2px"> ECS Gold Card or equivalent (electrical works)</label>
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--green);margin-top:2px"> MCS MIS 3002 competency (solar PV)</label>
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--green);margin-top:2px"> COSHH awareness training</label>
+                <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" style="accent-color:var(--green);margin-top:2px"> G99/G98 DNO notification awareness</label>
+              </div>
+            </div>
+            <div class="field">
+              <label>Additional Certifications / Notes</label>
+              <textarea id="comp-notes" rows="2" placeholder="e.g. Confined space entry cert held by Andy Farrow – exp. 04/2026. Scaffolding inspection cert – Graham Evans."></textarea>
+            </div>
+          </div>
+          <hr class="divider">
+          <div style="background:var(--red-light);border:1px solid #fecaca;border-radius:8px;padding:12px 14px;font-size:12px;color:#7f1d1d">
+            <strong>⚠️ Reminder:</strong> Certifications must be valid at the time of work. Expired qualifications are not acceptable. Copies of all relevant cards/certificates must be available for inspection on site or on request by the Principal Contractor or enforcement authority.
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="showSection('toolbox',document.querySelectorAll('.sidebar-item')[9])">← Back</button>
+        <button class="btn-primary" onclick="buildAndPreview()">👁 Preview RAMS</button>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════ PREVIEW ══════════════════════════════════════ -->
+    <div class="section-panel" id="section-preview">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h2 style="font-size:16px;font-weight:800">RAMS Preview</h2>
+        <button class="btn-primary" onclick="generateAndPrint()">🖨 Print / Save PDF</button>
+      </div>
+      <div id="preview-frame"></div>
+    </div>
+
+  </div><!-- end .main -->
+</div><!-- end .builder -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+const state = {
+  jobtype: 'construction',
+  rooftype: 'flat',
+  mountsys: 'vdv-l10',
+  heightaccess: 'scaffold',
+  selectedHazards: new Set(),
+  customHazards: [],
+  methodSections: [],
+  ppeItems: new Set(),
+};
+
+// ══════════════════════════════════════════════
+// HAZARD DATABASE
+// ══════════════════════════════════════════════
+const HAZARDS = [
+  {
+    id:'site-interaction', title:'Interaction with Site & Employees',
+    persons:'E, V, P', initial:'MEDIUM 5', residual:'LOW 2',
+    controls:`ALL OPERATIVES SHALL BE INDUCTED TO SITE OUTLINING SITE RULES AND REQUIREMENTS AND MANDATORY LEVELS OF PPE REQUIRED. ALL VISITORS AND CONTRACTORS TO SIGN IN/OUT AT SITE RECEPTION.`
+  },
+  {
+    id:'travelling', title:'Travelling to Site',
+    persons:'E, P', initial:'HIGH 10', residual:'LOW 4',
+    controls:`LICENSING & EXPERIENCE: ALL DRIVERS MUST POSSESS A VALID DRIVING LICENCE AND HAVE EXPERIENCE OPERATING THE SPECIFIC TYPE OF VEHICLE REQUIRED. VEHICLE CONTROL: DRIVERS ARE TO REMAIN IN FULL CONTROL AND MAINTAIN HIGH SITUATIONAL AWARENESS AT ALL TIMES. CODE OF CONDUCT: DRIVERS BEAR THE RESPONSIBILITY TO DRIVE SAFELY AND COURTEOUSLY, ADHERING TO ALL ROAD LAWS. PASSENGER CONDUCT: PASSENGERS MUST NOT CAUSE DISTRACTIONS TO THE DRIVER. SITE SAFETY: DRIVERS MUST ADHERE TO ALL POSTED SITE SPEED LIMITS. PARKING: VEHICLES MUST BE PARKED ONLY IN THE DESIGNATED/ALLOCATED SITE PARKING AREAS.`
+  },
+  {
+    id:'wah-general', title:'Working at Height – Fall of Persons / Materials / Tools',
+    persons:'E, C, P', initial:'HIGH 20', residual:'LOW 5',
+    controls:`SCAFFOLDING & EDGE PROTECTION: EDGE PROTECTION IS NOT TO BE REMOVED OR ALTERED. IT MUST REMAIN IN PLACE FOR THE DURATION OF THE INSTALLATION. OPERATIVES ARE STRICTLY PROHIBITED FROM WORKING OUTSIDE THE PROTECTED ZONE. MATERIAL HANDLING: THROWING OF MATERIALS ("BOMBING") IS STRICTLY PROHIBITED. ALL REDUNDANT MATERIALS MUST BE REMOVED USING A DEBRIS CHUTE OR LOWERED IN SECURE CONTAINERS. ROOF INSPECTION: A COMPETENT PERSON MUST CARRY OUT A VISUAL INSPECTION TO VERIFY THAT THE ROOF STRUCTURE IS STABLE AND CAPABLE OF BEARING THE LOAD. COMPETENCE & TRAINING: ONLY OPERATIVES WHO HAVE COMPLETED WORKING AT HEIGHT TRAINING WITHIN THE LAST 12 MONTHS ARE PERMITTED. ENVIRONMENTAL CONSTRAINTS: WORK IS TO CEASE IF WEATHER CONDITIONS DETERIORATE (E.G. HIGH WINDS, ICY SURFACES). PPE: ALL WORKERS MUST WEAR APPROPRIATE PPE SPECIFICALLY SUITABLE FOR ROOF WORK.`
+  },
+  {
+    id:'scaffold', title:'Use of Access Scaffolding – Falls / Collapse / Falling Materials',
+    persons:'E, C, P', initial:'HIGH 20', residual:'LOW 5',
+    controls:`SCAFFOLDING MUST ONLY BE ERECTED, MODIFIED, OR DISMANTLED BY CISRS CERTIFIED AND COMPETENT PERSONS. ALL WORKS MUST COMPLY WITH NASC GUIDE SG4:22 AND BS EN 12811-1. FULL COMPLIANCE WITH THE WORK AT HEIGHT REGULATIONS 2005 (SCHEDULES 2, 3 & 4). INSPECTION REGIME: A HAND-OVER CERTIFICATE MUST BE ISSUED BEFORE INITIAL USE. INSPECTIONS MUST BE CARRIED OUT BY A COMPETENT PERSON EVERY 7 DAYS, AFTER ANY ALTERATION, OR FOLLOWING ADVERSE WEATHER. THE 'SCAFFTAG' SYSTEM MUST BE UPDATED IMMEDIATELY. ACCESS CONTROL: DURING NON-WORKING HOURS, LADDERS MUST BE REMOVED OR BOARDED TO PREVENT UNAUTHORISED ACCESS.`
+  },
+  {
+    id:'mewp', title:'MEWP Setup & Operation – Mechanical Failure / Overturning / Ground Collapse',
+    persons:'E, V, P', initial:'HIGH 20', residual:'LOW 2',
+    controls:`COMPETENCE: OPERATOR MUST HOLD A VALID IPAF CATEGORY 3A (MOBILE VERTICAL) OR 3B LICENCE. PRE-USE CHECKS: DAILY VISUAL INSPECTION AND FUNCTION TEST MUST BE COMPLETED AND LOGGED PRIOR TO USE. GROUND CONDITIONS: GROUND MUST BE FIRM AND LEVEL. OPERATOR TO WALK THE ROUTE TO CHECK FOR VOIDS/COVERS. EXCLUSION ZONE: SEGREGATE THE WORK AREA AT GROUND LEVEL USING BARRIERS OR CONES. ENVIRONMENT: DO NOT OPERATE IF WIND SPEEDS EXCEED MANUFACTURER GUIDELINES (TYPICALLY 12.5 M/S). HARNESS: OPERATOR MUST WEAR A FULL BODY HARNESS WITH ADJUSTABLE RESTRAINT LANYARD CLIPPED TO DESIGNATED MEWP ANCHOR POINT.`
+  },
+  {
+    id:'harness', title:'Working at Height – Full Body Harness & Lanyard (Roof Level, Non-Mansafe)',
+    persons:'E', initial:'HIGH 20', residual:'LOW 3',
+    controls:`EQUIPMENT SELECTION: FULL BODY HARNESS (EN 361), ENERGY-ABSORBING LANYARD (EN 355) OR INERTIA REEL (EN 360) MUST BE USED. EQUIPMENT MUST BE INSPECTED BEFORE EVERY USE AND FORMALLY INSPECTED EVERY 6 MONTHS BY A COMPETENT PERSON.
+TRAINING: ONLY OPERATIVES WITH CURRENT, IN-DATE WORKING AT HEIGHT / HARNESS TRAINING (WITHIN LAST 12 MONTHS) ARE PERMITTED TO WORK AT HEIGHT USING FALL ARREST EQUIPMENT.
+ANCHOR POINTS: ANCHOR POINTS MUST BE STRUCTURALLY RATED TO A MINIMUM OF 12kN AND VERIFIED BY THE SITE SUPERVISOR BEFORE USE. DO NOT USE UNVERIFIED FIXINGS, PIPEWORK, OR RAILINGS AS ANCHOR POINTS.
+EXCLUSION ZONE: A GROUND-LEVEL EXCLUSION ZONE MUST BE ESTABLISHED AND DEMARCATED DIRECTLY BELOW THE WORK AREA TO PROTECT PERSONS FROM FALLING TOOLS OR MATERIALS.
+TOOL TETHERING: ALL HAND TOOLS MUST BE SECURED TO THE OPERATIVE'S HARNESS OR WRIST VIA APPROVED TOOL LANYARDS.
+WEATHER: WORK TO CEASE IF WIND SPEEDS EXCEED MANUFACTURER LIMITS, OR IF THE ROOF SURFACE IS WET, FROSTY, OR ICY.`
+  },
+  {
+    id:'mansafe-roof-working', title:'Working on Roof – No Edge Protection, Wire Man Safe System, Harness & Lanyard',
+    persons:'E, C', initial:'HIGH 25', residual:'LOW 4',
+    controls:`SCENARIO: EDGE PROTECTION HAS BEEN REMOVED FROM THE ROOF. THE OPERATIVE ACCESSES THE ROOF VIA AN INTERNAL ROOF HATCH AND MUST CONNECT TO THE INSTALLED HORIZONTAL WIRE MAN SAFE SYSTEM BEFORE MOVING AWAY FROM THE HATCH.
+
+MANSAFE SYSTEM CERTIFICATE: THE CURRENT INSPECTION AND LOAD TEST CERTIFICATE FOR THE WIRE MAN SAFE SYSTEM MUST BE OBTAINED FROM THE PRINCIPAL CONTRACTOR OR BUILDING OWNER BEFORE ANY OPERATIVE ACCESSES THE ROOF. THE SYSTEM MUST HAVE BEEN INSPECTED WITHIN THE LAST 12 MONTHS BY A COMPETENT PERSON IN ACCORDANCE WITH BS 7883. DO NOT USE AN UNCERTIFIED, OVERDUE, OR VISUALLY DAMAGED SYSTEM — WORKS MUST STOP UNTIL A VALID CERTIFICATE IS PROVIDED.
+
+EQUIPMENT: EACH OPERATIVE MUST WEAR A FULL BODY HARNESS (EN 361) WITH A SHORT ENERGY-ABSORBING LANYARD (EN 355). THE LANYARD HOOK MUST BE COMPATIBLE WITH AND RATED FOR USE ON THE WIRE MAN SAFE SYSTEM IN ACCORDANCE WITH THE SYSTEM MANUFACTURER'S INSTRUCTIONS. HARNESS AND LANYARD TO BE INSPECTED BY THE OPERATIVE BEFORE EVERY USE AND FORMALLY INSPECTED EVERY 6 MONTHS BY A COMPETENT PERSON.
+
+ROOF HATCH ACCESS PROCEDURE: THE OPERATIVE MUST CONNECT THE LANYARD TO THE WIRE MAN SAFE SYSTEM IMMEDIATELY ON EMERGING FROM THE ROOF HATCH — BEFORE BOTH FEET ARE ON THE ROOF SURFACE. THE HATCH MUST BE SECURED OPEN WHILST OPERATIVES ARE ON THE ROOF TO PREVENT ACCIDENTAL CLOSURE AND TO MAINTAIN THE ESCAPE ROUTE.
+
+ALWAYS CONNECTED — NO EXCEPTIONS: ONCE CONNECTED TO THE WIRE MAN SAFE SYSTEM, THE OPERATIVE MUST REMAIN CONNECTED AT ALL TIMES WHILST ON THE ROOF. DISCONNECTION IS ABSOLUTELY PROHIBITED WHILST IN THE FALL ZONE. THERE IS NO EDGE PROTECTION — A FALL WILL OCCUR IF THE OPERATIVE DISCONNECTS.
+
+WIRE SYSTEM TRAVERSAL: THE OPERATIVE SLIDES THE LANYARD HOOK ALONG THE WIRE AS THEY MOVE. AT INTERMEDIATE ANCHOR / STANCHION POINTS, THE HOOK MUST BE TRANSFERRED FROM ONE WIRE SECTION TO THE NEXT WITHOUT ANY PERIOD OF BEING UNCONNECTED — PASS THE HOOK AROUND THE STANCHION KEEPING IT ON THE WIRE AT ALL TIMES.
+
+SWING FALL / LATERAL WORKING LIMIT: THE OPERATIVE MUST REMAIN AS CLOSE TO DIRECTLY BELOW THE WIRE AS POSSIBLE. WORKING LATERALLY AWAY FROM THE WIRE CREATES A SWING FALL RISK — THE GREATER THE LATERAL DISTANCE, THE MORE SEVERE THE PENDULUM SWING IN THE EVENT OF A FALL. MAXIMUM LATERAL WORKING DISTANCE MUST NOT EXCEED THAT STATED IN THE MANSAFE SYSTEM MANUFACTURER'S DESIGN DOCUMENTATION.
+
+FALL CLEARANCE: BEFORE COMMENCING WORK, THE SUPERVISOR MUST CONFIRM THAT THERE IS SUFFICIENT FALL CLEARANCE BELOW THE OPERATIVE'S WORKING POSITION FOR THE LANYARD ENERGY ABSORBER TO FULLY DEPLOY WITHOUT THE OPERATIVE STRIKING THE GROUND OR ANY OBSTRUCTION. TYPICAL FALL CLEARANCE REQUIRED: 6–7 METRES WITH A 2M ENERGY-ABSORBING LANYARD.
+
+RESCUE PLAN — MANDATORY: A WRITTEN RESCUE PLAN MUST BE IN PLACE AND BRIEFED TO ALL OPERATIVES BEFORE ROOF ACCESS. THE PLAN MUST DESCRIBE HOW A SUSPENDED OPERATIVE CAN BE REACHED AND RECOVERED WITHIN 10 MINUTES. A TRAINED RESCUE OPERATIVE MUST BE PRESENT ON SITE AT ALL TIMES WHILST ANYONE IS ON THE ROOF. SUSPENSION TRAUMA (HARNESS HANG SYNDROME) CAN CAUSE SERIOUS INJURY OR DEATH WITHIN MINUTES OF A FALL ARREST — PROMPT RESCUE IS CRITICAL.
+
+SHOCK LOADING AFTER FALL ARREST: IF A FALL ARREST OCCURS, ALL EQUIPMENT INVOLVED (HARNESS, LANYARD, HOOK, WIRE SYSTEM) MUST BE IMMEDIATELY TAKEN OUT OF SERVICE AND MUST NOT BE REUSED UNTIL FORMALLY INSPECTED BY A COMPETENT PERSON. THE INCIDENT MUST BE REPORTED TO THE GBR PROJECT MANAGER AND THE WIRE SYSTEM OWNER IMMEDIATELY.
+
+LONE WORKING PROHIBITED: NO OPERATIVE MAY ACCESS THE ROOF ALONE. A MINIMUM OF TWO PERSONS MUST BE PRESENT — ONE ON THE ROOF CONNECTED TO THE WIRE SYSTEM, AND ONE AT GROUND LEVEL / HATCH LEVEL MAINTAINING COMMUNICATION AND ABLE TO INITIATE RESCUE.
+
+COMMUNICATION: THE ROOF-LEVEL OPERATIVE MUST CARRY A MOBILE PHONE OR RADIO AND MAINTAIN CONTACT WITH THE GROUND-LEVEL PERSON. AGREED CHECK-IN INTERVALS MUST BE ESTABLISHED BEFORE ROOF ACCESS COMMENCES.
+
+ROOF INSPECTION BEFORE ENTRY: THE SUPERVISOR MUST CARRY OUT A VISUAL INSPECTION OF THE ROOF SURFACE FROM THE HATCH BEFORE THE OPERATIVE PROCEEDS. CHECK FOR: WET OR ICY SURFACES, DEBRIS OR TRIP HAZARDS, FRAGILE AREAS OR ROOFLIGHTS, AND CONDITION OF THE WIRE MAN SAFE SYSTEM COMPONENTS (STANCHIONS, WIRE, END ANCHORAGES).
+
+WEATHER: ROOF ACCESS VIA THE WIRE MANSAFE SYSTEM MUST NOT TAKE PLACE IF WIND SPEEDS EXCEED 23 MPH (BEAUFORT SCALE 5), OR IF THE ROOF SURFACE IS WET, FROSTY, OR ICY. WIND SPEED AND WEATHER CONDITIONS TO BE CHECKED BEFORE EACH ROOF ACCESS.
+
+TOOL TETHERING: ALL TOOLS AND EQUIPMENT CARRIED ONTO THE ROOF MUST BE SECURED VIA TOOL LANYARDS TO THE OPERATIVE'S HARNESS OR BELT. NO LOOSE TOOLS OR MATERIALS MAY BE LEFT ON THE ROOF UNATTENDED.
+
+PPE: HARD HAT WITH CHIN STRAP (MANDATORY — NO CHIN STRAP, NO ROOF ACCESS), HI-VIS, STEEL TOE-CAP BOOTS WITH NON-SLIP SOLES, FULL BODY HARNESS, ENERGY-ABSORBING LANYARD, GLOVES.`
+  },
+  {
+    id:'hand-tools', title:'Hand Tools – Incorrect Use / WRULD / Slips & Trips',
+    persons:'E, C', initial:'MEDIUM 9', residual:'LOW 3',
+    controls:`TOOLS MUST BE SUITABLE FOR THE SPECIFIC TASK AND ENVIRONMENT. RIGHT TOOL FOR THE JOB: SCREWDRIVERS AND CHISELS MUST NEVER BE USED AS PRY BARS OR LEVERS. INSPECTION & MAINTENANCE: ALL TOOLS MUST BE INSPECTED BEFORE USE. DAMAGED TOOLS MUST BE TAKEN OUT OF SERVICE AND DESTROYED IMMEDIATELY. SAFE USE: TOOLS MUST BE KEPT CLEAN AND FREE OF GREASE. SHARP TOOLS MUST BE CARRIED IN SHEATHS OR TOOL BELTS, NEVER IN POCKETS. HOUSEKEEPING: TOOLS MUST BE RETURNED TO THE TOOLBOX IMMEDIATELY WHEN NOT IN USE. THEY MUST NOT BE LEFT ON WALKWAYS OR WORKING PLATFORMS.`
+  },
+  {
+    id:'power-tools', title:'Power Tools – Electric Shock / Kickback / Vibration',
+    persons:'E, C', initial:'HIGH 16', residual:'LOW 4',
+    controls:`ALL POWER TOOLS TO BE 110V (YELLOW CTE TRANSFORMER) WHERE PRACTICABLE ON CONSTRUCTION SITES. ALL EQUIPMENT TO DISPLAY A VALID PAT TEST LABEL AND BE VISUALLY INSPECTED BEFORE EVERY USE. RCD PROTECTION TO BE USED AT ALL TIMES. MANUFACTURER INSTRUCTIONS TO BE FOLLOWED. GUARDS MUST NOT BE REMOVED OR DEFEATED. OPERATORS MUST BE TRAINED AND COMPETENT IN THE USE OF SPECIFIC POWER TOOLS. HAND/ARM VIBRATION: EXPOSURE LEVELS TO BE MONITORED; OPERATIVES TO REPORT SYMPTOMS OF VIBRATION WHITE FINGER IMMEDIATELY.`
+  },
+  {
+    id:'electrical', title:'Electrical Services – Electric Shock / Burns / Fire / Arcing',
+    persons:'E, C', initial:'HIGH 20', residual:'LOW 5',
+    controls:`ALL ELECTRICAL WORKS MUST BE UNDERTAKEN BY A FULLY QUALIFIED ELECTRICIAN (JIB/ECS GOLD CARD HOLDER OR EQUIVALENT) IN ACCORDANCE WITH BS 7671 (IET WIRING REGULATIONS). SAFE ISOLATION: LIVE WORKING IS PROHIBITED UNLESS STRICTLY JUSTIFIED. A PERMIT TO WORK OR ISOLATION CERTIFICATE IS REQUIRED FOR ALL WORK ON SYSTEMS. LOCK-OUT/TAG-OUT (LOTO): CIRCUITS MUST BE ISOLATED, LOCKED OFF, AND TAGGED BEFORE WORK BEGINS. VOLTAGE INDICATORS MUST BE PROVED BEFORE AND AFTER TESTING. ALL CONSTRUCTION SITE POWER TOOLS MUST BE 110V AND PROTECTED BY AN RCD. PPE: FIRE-RETARDANT OVERALLS AND INSULATED TOOLS/GLOVES MUST BE USED WHERE APPROPRIATE DURING COMMISSIONING/TESTING.`
+  },
+  {
+    id:'dc-live', title:'Live DC Voltage – Electric Shock from PV Array',
+    persons:'E', initial:'HIGH 20', residual:'LOW 4',
+    controls:`PV ARRAYS ARE LIVE IN DAYLIGHT AND CANNOT BE ISOLATED BY SWITCHING ALONE. ALL OPERATIVES TO BE BRIEFED ON THE HAZARD OF LIVE DC VOLTAGE FROM THE ARRAY. COVERING PANELS WITH OPAQUE MATERIAL WHERE PRACTICABLE TO REDUCE DC VOLTAGE DURING WIRING. MC4 CONNECTORS TO BE MATED/UNMATED ONLY WHEN DC ISOLATORS ARE OPEN (LOAD-BREAK RATED CONNECTORS ONLY). INSULATED TOOLS AND APPROPRIATE PPE (INSULATED GLOVES, SAFETY GLASSES) TO BE WORN DURING ALL DC WIRING WORK. ALL DC CABLES TO BE LABELLED 'DANGER – LIVE DC' WITH SOLAR WARNING STICKERS IMMEDIATELY ON INSTALLATION.`
+  },
+  {
+    id:'public-contact', title:'Contact with Public / Third Parties',
+    persons:'V, P', initial:'MEDIUM 9', residual:'LOW 4',
+    controls:`SEGREGATION & BARRIERS: PHYSICAL BARRIERS (HERAS FENCING, TAPE, OR CONES) MUST BE USED TO COMPLETELY SEGREGATE WORK AREAS FROM PUBLIC FOOTPATHS AND WALKWAYS. WORKS MUST NOT OBSTRUCT PUBLIC RIGHTS OF WAY UNLESS A SPECIFIC PERMIT IS IN PLACE. SIGNAGE: "CONSTRUCTION SITE – KEEP OUT" AND SPECIFIC HAZARD SIGNS MUST BE DISPLAYED CLEARLY AT THE PERIMETER. PEDESTRIAN MANAGEMENT: A DEDICATED BANKSMAN TO MANAGE PUBLIC/VEHICLE INTERFACE AT DELIVERY POINTS.`
+  },
+  {
+    id:'manual-handling', title:'Manual Handling – Panels / Inverters / Equipment',
+    persons:'E', initial:'HIGH 12', residual:'MEDIUM 4',
+    controls:`MECHANICAL LIFTING AIDS (GIN WHEELS, HOISTS, OR SCISSOR LIFTS) MUST BE USED FOR LIFTING MATERIALS TO ROOF LEVEL. MANUAL CARRYING UP LADDERS IS PROHIBITED FOR HEAVY LOADS. THE 25KG RULE: NO OPERATIVE IS TO LIFT LOADS EXCEEDING 25KG INDIVIDUALLY. INVERTERS OFTEN EXCEED THIS AND REQUIRE A MANDATORY 2-PERSON LIFT. SOLAR PANELS: DUE TO THEIR SIZE (AWKWARD LOAD), PANELS MUST BE HANDLED BY 2 PERSONS OR USING A SPECIFIC PANEL CARRIER TOOL TO REDUCE GRIP STRAIN. ALL OPERATIVES TO HAVE RECEIVED MANUAL HANDLING TRAINING.`
+  },
+  {
+    id:'housekeeping', title:'Housekeeping & Waste Disposal – Contamination / Fire / Slips',
+    persons:'E, C, V, P', initial:'HIGH 16', residual:'LOW 3',
+    controls:`MATERIAL MANAGEMENT: ONLY THE SPECIFIC MATERIALS REQUIRED FOR THE DAY'S TASKS ARE TO BE TRANSPORTED TO THE WORK AREA. DO NOT STOCKPILE EXCESSIVE MATERIALS ON SCAFFOLDS OR ROOF AREAS. WASTE CONTROL: "CLEAN AS YOU GO" – WASTE PACKAGING MUST BE BAGGED AND REMOVED FROM THE WORK AREA IMMEDIATELY TO REDUCE FIRE LOADING AND TRIP RISKS. END OF SHIFT: ALL UNUSED MATERIALS TO BE RETURNED TO THE VEHICLE/STORAGE AREA. THE WORK AREA MUST BE SWEPT AND INSPECTED BY THE SUPERVISOR TO ENSURE NO LOOSE DEBRIS REMAINS. PPE: CUT-RESISTANT GLOVES TO BE WORN WHEN HANDLING WASTE.`
+  },
+  {
+    id:'weather', title:'Adverse Weather – Wind / Rain / Ice / Lightning',
+    persons:'E, C', initial:'HIGH 15', residual:'LOW 3',
+    controls:`WEATHER MONITORING: WIND SPEEDS MUST BE CHECKED BEFORE COMMENCING WORK AT HEIGHT. WORK MUST CEASE IF WIND SPEEDS EXCEED 23 MPH (BEAUFORT SCALE 5) OR MANUFACTURER MEWP/SCAFFOLD LIMITS. RAIN/ICE: NO WORK AT HEIGHT IS TO BE CARRIED OUT ON WET, ICY, OR FROSTY SURFACES. WORK IS TO CEASE IF LIGHTNING IS PRESENT IN THE AREA. ALL TOOLS AND EQUIPMENT TO BE SECURED BEFORE WEATHER WORSENS. WEATHER FORECAST TO BE CHECKED EACH MORNING BY SITE SUPERVISOR BEFORE WORK COMMENCES.`
+  },
+  {
+    id:'fire', title:'Fire – Ignition of Materials / Electrical Fire',
+    persons:'E, C, V, P', initial:'HIGH 20', residual:'LOW 4',
+    controls:`FAMILIARISE ALL OPERATIVES WITH THE CLIENT'S FIRE PROCEDURE DURING INDUCTION. SMOKING IS ONLY PERMITTED IN DESIGNATED AREAS DURING DESIGNATED BREAK TIMES. COMBUSTIBLE MATERIALS TO BE KEPT TO A MINIMUM ON SITE AND STORED AWAY FROM IGNITION SOURCES. ALL ELECTRICAL EQUIPMENT TO BE INSPECTED BEFORE USE. NO HOT WORKS WITHOUT A SPECIFIC PERMIT TO WORK. FIRE EXTINGUISHER TO BE AVAILABLE ON SITE. DO NOT ATTEMPT TO TACKLE A FIRE UNLESS TRAINED TO DO SO – RAISE THE ALARM AND EVACUATE.`
+  },
+  {
+    id:'noise', title:'Noise – Hearing Damage / Nuisance to Occupants',
+    persons:'E, C, V', initial:'MEDIUM 6', residual:'LOW 2',
+    controls:`NOISY WORKS (DRILLING, CUTTING) TO BE RESTRICTED TO AGREED HOURS. OPERATIVES TO WEAR APPROPRIATE EAR PROTECTION (SNR ≥20dB) WHEN USING NOISY EQUIPMENT. PLANT AND EQUIPMENT TO BE MAINTAINED REGULARLY TO MINIMISE NOISE EMISSIONS. LOCAL RESIDENTS/OCCUPANTS TO BE NOTIFIED IN ADVANCE OF PARTICULARLY NOISY ACTIVITIES.`
+  },
+  {
+    id:'dust', title:'Dust / Particulates – Respiratory Hazard',
+    persons:'E, C', initial:'MEDIUM 9', residual:'LOW 2',
+    controls:`DUST TO BE CONTROLLED BY WETTING DOWN AREAS WHERE PRACTICABLE. P2/FFP2 DUST MASKS MUST BE WORN WHEN DRILLING, CUTTING, OR GRINDING. VACUUM DUST EXTRACTION TO BE USED WITH POWER TOOLS WHERE POSSIBLE. OPERATIVES TO WASH HANDS AND FACE BEFORE EATING, DRINKING, OR SMOKING.`
+  },
+  {
+    id:'slips-trips', title:'Slips, Trips & Falls – Level/Uneven Surfaces',
+    persons:'E, C, V', initial:'MEDIUM 6', residual:'LOW 2',
+    controls:`SITE TO BE KEPT CLEAN AND TIDY AT ALL TIMES. CABLES, HOSES, AND CONTAINMENT TO BE ROUTED ALONG WALLS WHERE POSSIBLE AND CLEARLY MARKED IF ACROSS WALKWAYS. ADEQUATE LIGHTING TO BE PROVIDED FOR INTERNAL WORKS. SUITABLE NON-SLIP FOOTWEAR (STEEL TOE-CAP WITH MID-SOLE PROTECTION) MANDATORY. HOUSEKEEPING INSPECTIONS AT END OF EACH SHIFT.`
+  },
+  {
+    id:'lone-working', title:'Lone Working – Injury Without Assistance',
+    persons:'E', initial:'HIGH 12', residual:'LOW 3',
+    controls:`LONE WORKING IS TO BE AVOIDED WHERE PRACTICABLE. WHERE LONE WORKING CANNOT BE AVOIDED, OPERATIVES MUST CHECK IN WITH A SUPERVISOR OR NOMINATED CONTACT AT AGREED INTERVALS (MIN. EVERY 2 HOURS). A LONE WORKER ALARM/APP TO BE USED WHERE AVAILABLE. EMERGENCY CONTACT DETAILS TO BE CARRIED ON THE OPERATIVE'S PERSON AT ALL TIMES.`
+  },
+  {
+    id:'hot-works', title:'Hot Works – Torch Applied Membrane / Welding',
+    persons:'E, C, V', initial:'HIGH 20', residual:'LOW 4',
+    controls:`HOT WORKS PERMIT MUST BE OBTAINED AND SIGNED BEFORE ANY HOT WORKS COMMENCE. COMBUSTIBLE MATERIALS TO BE REMOVED FROM THE WORK AREA OR PROTECTED WITH FIRE-RESISTANT SHIELDS. A FIRE WATCHER MUST BE PRESENT DURING ALL HOT WORKS AND FOR A MINIMUM OF 60 MINUTES AFTER COMPLETION. APPROPRIATE FIRE EXTINGUISHER (CO2 OR DRY POWDER) TO BE IMMEDIATELY AVAILABLE. OPERATIVES MUST WEAR APPROPRIATE PPE INCLUDING WELDING VISOR, LEATHER GLOVES, AND FLAME-RETARDANT CLOTHING.`
+  },
+  {
+    id:'asbestos', title:'Asbestos Containing Materials (ACMs) – Exposure Risk',
+    persons:'E, C, V', initial:'HIGH 25', residual:'LOW 3',
+    controls:`PRE-WORKS: AN ASBESTOS SURVEY (TYPE 2 / MANAGEMENT SURVEY) MUST BE REVIEWED PRIOR TO COMMENCING ANY INTRUSIVE WORKS. IF NO SURVEY IS AVAILABLE, WORKS MUST NOT COMMENCE UNTIL ONE IS CARRIED OUT BY A LICENSED ASBESTOS SURVEYOR.
+DISCOVERY: IF SUSPECTED ACMs ARE ENCOUNTERED DURING WORKS, ALL OPERATIVES MUST STOP WORK IMMEDIATELY, LEAVE THE AREA, PREVENT ACCESS, AND REPORT TO THE SITE MANAGER. DO NOT DISTURB OR ATTEMPT TO REMOVE.
+LICENSED REMOVAL: ANY REMOVAL OF NOTIFIABLE ACMs MUST ONLY BE CARRIED OUT BY A HSE-LICENSED ASBESTOS REMOVAL CONTRACTOR.
+TRAINING: ALL OPERATIVES TO HAVE COMPLETED ASBESTOS AWARENESS TRAINING (CAT A) AS A MINIMUM.
+PPE: P3-RATED HALF-FACE OR FULL-FACE RESPIRATOR (RPE) TO BE WORN IF ANY RISK OF EXPOSURE.`
+  },
+  {
+    id:'confined-space', title:'Confined Spaces – Roof Voids / Plant Rooms / Cable Ducts',
+    persons:'E', initial:'HIGH 25', residual:'LOW 4',
+    controls:`CONFINED SPACE ENTRY MUST ONLY BE UNDERTAKEN IF THERE IS NO VIABLE ALTERNATIVE (LAST RESORT). A CONFINED SPACE RISK ASSESSMENT AND WRITTEN SAFE SYSTEM OF WORK MUST BE PREPARED BEFORE ENTRY.
+ATMOSPHERIC TESTING: THE ATMOSPHERE MUST BE TESTED FOR OXYGEN DEFICIENCY, FLAMMABLE GASES, AND TOXIC CONTAMINANTS BEFORE AND DURING ENTRY. CONTINUOUS MONITORING REQUIRED.
+PERMIT TO WORK: A CONFINED SPACE ENTRY PERMIT MUST BE SIGNED OFF BY A COMPETENT PERSON AND DISPLAYED AT THE ENTRY POINT.
+TRAINED PERSONNEL: ONLY OPERATIVES WHO HAVE COMPLETED CONFINED SPACE TRAINING MAY ENTER.
+RESCUE PLAN: A WRITTEN EMERGENCY RESCUE PLAN AND RESCUE EQUIPMENT (TRIPOD, HARNESS, LIFELINE) MUST BE IN PLACE BEFORE ENTRY. A TRAINED STANDBY PERSON MUST BE PRESENT OUTSIDE AT ALL TIMES.
+ISOLATION: ALL SERVICES WITHIN OR ADJACENT TO THE CONFINED SPACE MUST BE ISOLATED BEFORE ENTRY.`
+  },
+  {
+    id:'structural-integrity', title:'Structural Integrity – Fragile Roofs / Unknown Load Capacity',
+    persons:'E, C', initial:'HIGH 20', residual:'LOW 4',
+    controls:`PRE-WORKS SURVEY: A STRUCTURAL SURVEY MUST BE CARRIED OUT BY A CHARTERED STRUCTURAL ENGINEER BEFORE ANY ROOF-LEVEL WORK COMMENCES ON OLDER OR SUSPECT STRUCTURES.
+FRAGILE ROOFS: IF THE ROOF CONTAINS FRAGILE ELEMENTS (E.G. ROOFLIGHTS, ASBESTOS CEMENT SHEETS, CORRODED METAL DECKING), OPERATIVES MUST NOT WALK ON OR NEAR THESE AREAS.
+ROOF BOARDS / CRAWLING BOARDS: LOAD-SPREADING BOARDS (MIN. 600MM WIDE) MUST BE USED WHERE FRAGILE SECTIONS ARE PRESENT OR CANNOT BE RULED OUT.
+LOADING: PANEL STACKING AND BALLAST PLACEMENT MUST NOT EXCEED THE STRUCTURAL ENGINEER'S STATED MAXIMUM DISTRIBUTED LOAD (kN/m²).
+SIGNAGE: FRAGILE ROOF WARNING SIGNS TO BE DISPLAYED AT ALL ACCESS POINTS.
+ROOF CONDITION: ANY EVIDENCE OF DETERIORATION (SAGGING, CRACKING, DELAMINATION) MUST BE REPORTED IMMEDIATELY AND WORK SUSPENDED.`
+  },
+  {
+    id:'coshh', title:'COSHH – Chemical/Substance Exposure (Solvents, Sealants, Adhesives)',
+    persons:'E, C', initial:'MEDIUM 9', residual:'LOW 2',
+    controls:`A COSHH ASSESSMENT MUST BE CARRIED OUT FOR ALL SUBSTANCES USED ON SITE. SAFETY DATA SHEETS (SDS) MUST BE AVAILABLE ON SITE FOR ALL HAZARDOUS SUBSTANCES.
+SUBSTITUTION: LESS HAZARDOUS ALTERNATIVES MUST BE USED WHERE PRACTICABLE (E.G. WATER-BASED SEALANTS IN PREFERENCE TO SOLVENT-BASED).
+VENTILATION: ADEQUATE NATURAL OR MECHANICAL VENTILATION MUST BE MAINTAINED IN ENCLOSED AREAS WHERE SUBSTANCES ARE USED.
+PPE: APPROPRIATE RPE, CHEMICAL-RESISTANT GLOVES, AND EYE PROTECTION TO BE WORN AS INDICATED BY THE SDS.
+STORAGE: SUBSTANCES TO BE STORED IN ORIGINAL LABELLED CONTAINERS IN A SECURE, VENTILATED AREA AWAY FROM IGNITION SOURCES.
+SPILLS: SPILL KITS TO BE AVAILABLE ON SITE. SPILLS TO BE CONTAINED IMMEDIATELY AND DISPOSED OF PER LOCAL ENVIRONMENTAL REGULATIONS.`
+  },
+  {
+    id:'working-near-traffic', title:'Working Near Live Traffic / Vehicle Movements',
+    persons:'E, C, V, P', initial:'HIGH 20', residual:'LOW 4',
+    controls:`TRAFFIC MANAGEMENT PLAN: A SITE-SPECIFIC TRAFFIC MANAGEMENT PLAN MUST BE PRODUCED AND AGREED WITH THE SITE MANAGER AND LOCAL AUTHORITY IF REQUIRED.
+SEGREGATION: PEDESTRIAN AND VEHICLE ROUTES MUST BE PHYSICALLY SEGREGATED AT ALL TIMES USING CLEARLY MARKED BARRIERS, CONES, AND SIGNAGE.
+BANKSMAN: A TRAINED AND COMPETENT BANKSMAN/TRAFFIC MARSHAL TO BE IN ATTENDANCE WHENEVER LARGE VEHICLES ARE MANOEUVRING ON SITE OR NEAR PUBLIC AREAS.
+HI-VIS: ALL OPERATIVES AND VISITORS IN AREAS WITH VEHICLE MOVEMENTS MUST WEAR CLASS 2 OR CLASS 3 HIGH-VISIBILITY CLOTHING.
+REVERSING: WHEREVER PRACTICABLE, VEHICLES SHOULD NOT REVERSE. WHERE REVERSING IS UNAVOIDABLE, A BANKSMAN MUST GUIDE THE VEHICLE.
+SPEED LIMITS: SITE SPEED LIMITS (TYPICALLY 5 MPH) MUST BE CLEARLY SIGNED AND ENFORCED.`
+  },
+  {
+    id:'mental-health', title:'Stress, Fatigue & Mental Health – Operative Wellbeing',
+    persons:'E', initial:'MEDIUM 6', residual:'LOW 2',
+    controls:`WORKING HOURS: OPERATIVES MUST NOT WORK MORE THAN 48 HOURS PER WEEK (AVERAGED OVER 17 WEEKS) IN COMPLIANCE WITH THE WORKING TIME REGULATIONS 1998. ADEQUATE REST BREAKS MUST BE PROVIDED.
+FATIGUE: SUPERVISORS MUST MONITOR OPERATIVES FOR SIGNS OF FATIGUE, PARTICULARLY ON MULTI-DAY PROJECTS OR DURING HOT WEATHER. FATIGUE INCREASES RISK OF ACCIDENT.
+WELFARE: ADEQUATE WELFARE FACILITIES (CLEAN TOILETS, RUNNING WATER, DRYING ROOM, REST AREA) MUST BE AVAILABLE ON ALL SITES.
+SUPPORT: ALL OPERATIVES SHOULD BE AWARE OF THE COMPANY'S EMPLOYEE ASSISTANCE PROGRAMME (EAP) AND MENTAL HEALTH FIRST AID CONTACTS.
+DYNAMIC RISK: OPERATIVES ARE ENCOURAGED TO RAISE CONCERNS ABOUT WORKLOAD, TIME PRESSURE, OR UNSAFE CONDITIONS WITHOUT FEAR OF REPRISAL.`
+  },
+  {
+    id:'environmental-spill', title:'Environmental Protection – Fuel / Oil / Chemical Spill',
+    persons:'E, C, V', initial:'HIGH 12', residual:'LOW 3',
+    controls:`SPILL PREVENTION: ALL FUELS, OILS, AND CHEMICALS MUST BE STORED IN BUNDED CONTAINERS OR ON BUNDED DRIP TRAYS OF SUFFICIENT CAPACITY (110% OF LARGEST CONTAINER).
+SPILL RESPONSE: SPILL KITS MUST BE AVAILABLE IN ALL VEHICLES AND AT STORAGE AREAS. OPERATIVES MUST BE TRAINED IN THEIR USE.
+DRAINS: NEARBY SURFACE WATER DRAINS MUST BE IDENTIFIED AND PROTECTED BEFORE ANY FUELLING OR CHEMICAL MIXING TAKES PLACE.
+REFUELLING: VEHICLE REFUELLING MUST TAKE PLACE AWAY FROM DRAINS, WATERCOURSES, AND SOFT GROUND.
+REPORTING: ANY SIGNIFICANT SPILL REACHING A WATERCOURSE OR DRAINAGE SYSTEM MUST BE REPORTED TO THE ENVIRONMENT AGENCY (0800 807060) AND SITE MANAGEMENT IMMEDIATELY.`
+  },
+  {
+    id:'thermal-runaway', title:'Thermal Runaway – Lithium-Ion Battery Storage System',
+    persons:'E, C, V, P', initial:'HIGH 20', residual:'LOW 4',
+    controls:`CLEARANCES: BATTERY STACKS MUST BE INSTALLED WITH A MINIMUM CLEARANCE OF 300MM FROM ALL WALLS AND ADJACENT EQUIPMENT TO ENSURE ADEQUATE HEAT DISSIPATION. DO NOT REDUCE CLEARANCES FOR CONVENIENCE.
+MANUFACTURER COMPLIANCE: INSTALLATION MUST STRICTLY FOLLOW THE BATTERY MANUFACTURER'S VENTILATION, TEMPERATURE, AND INSTALLATION REQUIREMENTS. DEVIATION FROM SPEC IS PROHIBITED.
+COMBUSTIBLES: THE BATTERY ROOM MUST BE KEPT COMPLETELY CLEAR OF ALL COMBUSTIBLE MATERIALS AND PACKAGING AT ALL TIMES.
+EMERGENCY SHUTDOWN / FIREMAN'S SWITCH: THE EMERGENCY SHUTDOWN / FIREMAN'S SWITCH MUST BE INSTALLED, TESTED, AND CONFIRMED OPERATIONAL BEFORE BATTERY COMMISSIONING. FINAL LOCATION TO BE APPROVED BY BUILDING MANAGEMENT / FIRE AUTHORITY FOR EMERGENCY ACCESS.
+FIRE SUPPRESSION: A CO2 OR SPECIALIST LITH-EX EXTINGUISHER MUST BE PRESENT IN THE BATTERY ROOM DURING ALL COMMISSIONING PHASES AND MUST REMAIN IN SITU PERMANENTLY.
+LOTO: THE BATTERY DC ISOLATOR MUST BE PHYSICALLY LOCKABLE. LOCK-OUT/TAG-OUT (LOTO) PROCEDURES MUST BE APPLIED DURING ALL AC TIE-IN PHASES AND MAINTENANCE WORKS.
+DUAL SUPPLY LABELLING: ALL DC AND AC CABLES ASSOCIATED WITH THE BATTERY SYSTEM MUST BE PERMANENTLY LABELLED "DANGER – LIVE DC" AND "WARNING: DUAL SUPPLY" TO ALERT EMERGENCY SERVICES AND FUTURE MAINTENANCE PERSONNEL.
+MODULE STAGING: BATTERY MODULES TO BE STORED IN A DRY, SECURE, LEVEL LOCATION. DAMAGED OR SWOLLEN CELLS MUST NEVER BE INSTALLED AND MUST BE REPORTED TO THE MANUFACTURER IMMEDIATELY.
+INCIDENT RESPONSE: IN THE EVENT OF SMOKE, OVERHEATING, OR FIRE FROM A LITHIUM-ION BATTERY, DO NOT USE WATER. USE LITH-EX OR CO2. EVACUATE THE BUILDING AND CALL 999. INFORM FIRE BRIGADE OF BATTERY CHEMISTRY AND LOCATION ON ARRIVAL.`
+  },
+  {
+    id:'smoking', title:'Smoking – Fire Risk / Ignition of Combustibles',
+    persons:'E, C, V, P', initial:'HIGH 20', residual:'MEDIUM 5',
+    controls:`NO SMOKING IS PERMITTED ON SITE AT ANY TIME DURING WORKING HOURS EXCEPT IN DESIGNATED SMOKING AREAS DURING DESIGNATED BREAK TIMES ONLY.
+SIGNAGE: "NO SMOKING" SIGNS TO BE DISPLAYED PROMINENTLY AT SITE ENTRANCE AND WITHIN THE WORKING AREA.
+ENFORCEMENT: SITE SUPERVISORS MUST ENFORCE THE NO-SMOKING POLICY. ANY OPERATIVE FOUND SMOKING IN AN UNAUTHORISED AREA MUST BE ISSUED A VERBAL WARNING. REPEAT OFFENCES ARE A DISCIPLINARY MATTER AND MAY RESULT IN REMOVAL FROM SITE.
+FIRE SAFETY: SMOKING MATERIALS (CIGARETTES, LIGHTERS) MUST NEVER BE DISCARDED ON SITE. DESIGNATED SMOKING AREAS TO HAVE AN APPROPRIATE NON-COMBUSTIBLE RECEPTACLE.`
+  },
+  {
+    id:'mansafe-harness', title:'Man Safe / Inertia Reel Anchor System – Working at Height',
+    persons:'E, C', initial:'HIGH 20', residual:'LOW 5',
+    controls:`SYSTEM VERIFICATION: BEFORE CONNECTING TO THE MAN SAFE SYSTEM, THE ANCHOR RAILS AND ALL COMPONENTS MUST BE INSPECTED BY A COMPETENT PERSON AND CONFIRMED AS SUITABLE FOR USE. OBTAIN THE MANSAFE SYSTEM TEST/INSPECTION CERTIFICATE FROM THE PRINCIPAL CONTRACTOR OR BUILDING OWNER BEFORE COMMENCING WORKS.
+HARNESS SELECTION: OPERATIVES MUST WEAR A FULL BODY HARNESS (EN 361) WITH AN ENERGY-ABSORBING LANYARD OR INERTIA REEL (EN 360) RATED FOR THE MANSAFE SYSTEM IN USE.
+CONNECTION: OPERATIVES MUST REMAIN CONNECTED TO THE MANSAFE ANCHOR AT ALL TIMES WHEN WORKING WITHIN THE FALL ZONE. NO UNCLIPPING IS PERMITTED IN THE FALL ZONE FOR ANY REASON WITHOUT A SECOND CONNECTION BEING ESTABLISHED FIRST (ALWAYS CONNECTED PRINCIPLE).
+TRAINING: ONLY OPERATIVES WHO HAVE COMPLETED CURRENT WORKING AT HEIGHT / HARNESS USE TRAINING (WITHIN LAST 12 MONTHS) MAY USE THE MANSAFE SYSTEM.
+EXCLUSION ZONE: A GROUND-LEVEL EXCLUSION ZONE MUST BE ESTABLISHED BELOW THE WORK AREA. NO PERSONS TO STAND BENEATH AN OPERATIVE WORKING ON THE MANSAFE SYSTEM.
+INSPECTION: THE HARNESS AND LANYARD MUST BE VISUALLY INSPECTED BY THE OPERATIVE BEFORE EACH USE. ANY DEFECT MUST RESULT IN IMMEDIATE WITHDRAWAL FROM SERVICE.`
+  },
+];
+
+// ══════════════════════════════════════════════
+// PPE DATABASE
+
+// ══════════════════════════════════════════════
+// PPE DATABASE
+// ══════════════════════════════════════════════
+const PPE_ITEMS = [
+  { id:'helmet', icon:'⛑️', label:'Helmet (Hard Hat)' },
+  { id:'hiviz', icon:'🦺', label:'Hi-Visibility Vest / Jacket' },
+  { id:'boots', icon:'👢', label:'Steel Toe-Cap Boots (Mid-Sole Protection)' },
+  { id:'gloves-cut', icon:'🧤', label:'Gloves – Cut Resistant (Min. Cut Level 5)' },
+  { id:'glasses', icon:'🥽', label:'Safety Glasses' },
+  { id:'harness-lanyard', icon:'🪝', label:'Full Body Harness & Energy-Absorbing Lanyard (Man Safe / Wire System)' },
+  { id:'harness-inertia', icon:'🪝', label:'Full Body Harness & Inertia Reel (Self-Retracting Lifeline)' },
+  { id:'chinstrap', icon:'⛑️', label:'Hard Hat with Chin Strap (mandatory at height without edge protection)' },
+  { id:'dust-mask', icon:'😷', label:'Dust Mask (FFP2/P2)' },
+  { id:'ear-pro', icon:'🎧', label:'Ear Protection (SNR ≥20dB)' },
+  { id:'gloves-elec', icon:'🧤', label:'Insulated Electrical Gloves' },
+  { id:'fr-overalls', icon:'👔', label:'Fire-Retardant Overalls' },
+  { id:'knee-pads', icon:'🦵', label:'Knee Pads (roof work)' },
+];
+
+// ══════════════════════════════════════════════
+// ROOF TYPE SMART FILTER — auto-suggest compatible mounts
+// ══════════════════════════════════════════════
+const ROOF_MOUNT_COMPAT = {
+  'flat':           ['vdv-l10','bauder-xl','bauder-bio','other-mount'],
+  'green-roof':     ['vdv-l10','bauder-xl','bauder-bio','other-mount'],
+  'pitched-tile':   ['hook-tile','other-mount'],
+  'pitched-slate':  ['hook-slate','other-mount'],
+  'trapezoidal':    ['trap-rail','other-mount'],
+  'standing-seam':  ['standing-seam-clamps','other-mount'],
+  'wall-facade':    ['other-mount'],
+};
+
+function setRoofType(val, btn) {
+  state.rooftype = val;
+  // Update roof toggle active state
+  document.querySelectorAll('#rooftypegroup .toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // Highlight compatible mount systems; auto-select first compatible one
+  const compat = ROOF_MOUNT_COMPAT[val] || [];
+  const mountBtns = document.querySelectorAll('#mountsysgroup .toggle-btn');
+  mountBtns.forEach(b => {
+    const onclick = b.getAttribute('onclick') || '';
+    const mountVal = (onclick.match(/'mountsys','([^']+)'/) || [])[1];
+    if (compat.includes(mountVal)) {
+      b.classList.add('compat-highlight');
+      b.classList.remove('compat-dim');
+    } else {
+      b.classList.remove('compat-highlight');
+      b.classList.add('compat-dim');
+    }
+  });
+  // Auto-select first compatible mount if current one is incompatible
+  if (!compat.includes(state.mountsys)) {
+    const firstCompatBtn = [...mountBtns].find(b => {
+      const onclick = b.getAttribute('onclick') || '';
+      const mv = (onclick.match(/'mountsys','([^']+)'/) || [])[1];
+      return compat.includes(mv);
+    });
+    if (firstCompatBtn) {
+      const onclick = firstCompatBtn.getAttribute('onclick') || '';
+      const mv = (onclick.match(/'mountsys','([^']+)'/) || [])[1];
+      document.querySelectorAll('#mountsysgroup .toggle-btn').forEach(b => b.classList.remove('active'));
+      firstCompatBtn.classList.add('active');
+      state.mountsys = mv;
+    }
+  }
+  document.getElementById('other-mount-field').style.display = state.mountsys === 'other-mount' ? 'flex' : 'none';
+}
+
+// ══════════════════════════════════════════════
+// METHOD STATEMENT TEMPLATES
+// ══════════════════════════════════════════════
+
+// ── ROOF DESCRIPTIONS ──
+const ROOF_DESC = {
+  'flat':           'FLAT ROOF',
+  'green-roof':     'GREEN / BIODIVERSE ROOF',
+  'pitched-tile':   'PITCHED TILED ROOF',
+  'pitched-slate':  'PITCHED SLATE ROOF',
+  'trapezoidal':    'TRAPEZOIDAL PROFILE METAL ROOF',
+  'standing-seam':  'STANDING SEAM METAL ROOF',
+  'wall-facade':    'WALL FAÇADE / VERTICAL INSTALLATION',
+};
+
+// ── MOUNT DESCRIPTIONS ──
+const MOUNT_DESC = {
+  'vdv-l10':              'VAN DER VALK (VDV) L10 BALLASTED MOUNTING SYSTEM',
+  'hook-tile':            'ALUMINIUM RAIL SYSTEM WITH TILE ROOF HOOKS',
+  'hook-slate':           'ALUMINIUM RAIL SYSTEM WITH SLATE ROOF HOOKS',
+  'standing-seam-clamps': 'STANDING SEAM ROOF CLAMP SYSTEM',
+  'trap-rail':            'TRAPEZOIDAL ROOF RAIL MOUNTING SYSTEM',
+  'bauder-xl':            'BAUDER XL WARM ROOF MOUNTING SYSTEM',
+  'bauder-bio':           'BAUDER BIO BIODIVERSE ROOF MOUNTING SYSTEM',
+  'other-mount':          null, // filled at runtime
+};
+
+// ── ROOF-SPECIFIC PRE-WORK STEPS ──
+function getRoofPreworkSteps(roof) {
+  switch(roof) {
+    case 'flat':
+      return [
+        'ROOF INSPECTION: CARRY OUT A FULL VISUAL INSPECTION OF THE FLAT ROOF MEMBRANE PRIOR TO WORKS. CHECK FOR DAMAGE, PONDING, BLISTERING, OR DELAMINATION. ANY DEFECTS MUST BE REPORTED TO THE PROJECT MANAGER BEFORE WORKS COMMENCE.',
+        'DRAINAGE: ENSURE ALL ROOF DRAINS ARE CLEAR AND UNOBSTRUCTED. DO NOT ALLOW BALLAST OR DEBRIS TO BLOCK DRAINAGE POINTS AT ANY TIME DURING INSTALLATION.',
+        'STRUCTURAL LOADING: CONFIRM WITH THE STRUCTURAL ENGINEER\'S REPORT THAT THE ROOF CAN SUPPORT THE COMBINED DEAD LOAD OF THE PV ARRAY AND BALLAST BEFORE PLACING ANY MATERIAL ON THE ROOF.',
+      ];
+    case 'green-roof':
+      return [
+        'VEGETATION PROTECTION: THE GROWING MEDIUM AND VEGETATION LAYER MUST BE PROTECTED FROM DAMAGE AND COMPACTION THROUGHOUT THE INSTALLATION. TEMPORARY PROTECTION BOARDS TO BE USED WHEREVER OPERATIVES ARE WALKING.',
+        'ROOT BARRIER INTEGRITY: INSPECT THE ROOT BARRIER AND WATERPROOFING MEMBRANE AT ALL PROPOSED PENETRATION OR ANCHOR POINTS. NO PENETRATIONS TO BE MADE THROUGH THE ROOT BARRIER WITHOUT WRITTEN CONSENT FROM THE WATERPROOFING SYSTEM MANUFACTURER.',
+        'DRAINAGE LAYER: ENSURE THE DRAINAGE LAYER AND FILTER FLEECE ARE NOT DISPLACED. REINSTATE IMMEDIATELY IF DISTURBED DURING INSTALLATION.',
+        'STRUCTURAL LOADING: CONFIRM COMBINED DEAD LOAD OF SATURATED GROWING MEDIUM PLUS PV ARRAY PLUS BALLAST DOES NOT EXCEED STRUCTURAL ENGINEER\'S PERMITTED ROOF LOAD.',
+      ];
+    case 'pitched-tile':
+      return [
+        'TILE CONDITION SURVEY: CARRY OUT A VISUAL INSPECTION OF THE TILE ROOF PRIOR TO WORKS. IDENTIFY AND RECORD ANY CRACKED, SLIPPED, OR BROKEN TILES. REPLACE ALL DEFECTIVE TILES BEFORE COMMENCING PV INSTALLATION.',
+        'DUST SHEET PROTECTION: PLACE DUST SHEETS OR PROTECTION BOARDS ON THE ROOF TO PREVENT SLIPPAGE OF TILES AND TO PROTECT THE ROOF SURFACE DURING INSTALLATION.',
+        'RIDGE / HIP INTEGRITY: CHECK THAT RIDGE AND HIP TILES ARE SECURELY BEDDED. DO NOT WALK ON RIDGE LINE OR HIP TILES. REPORT ANY LOOSE RIDGEWORK TO THE SUPERVISOR.',
+        'ROOF SPACE SURVEY: ACCESS THE ROOF SPACE (LOFT) PRIOR TO WORKS TO IDENTIFY RAFTER POSITIONS, CONFIRM TIMBER CONDITION, AND CHECK FOR ANY EXISTING SERVICES (ELECTRICS, PLUMBING) IN THE VICINITY OF PLANNED HOOK POSITIONS.',
+      ];
+    case 'pitched-slate':
+      return [
+        'SLATE CONDITION SURVEY: CARRY OUT A VISUAL INSPECTION OF THE SLATE ROOF PRIOR TO WORKS. IDENTIFY AND RECORD ANY CRACKED, DELAMINATING, OR SLIPPED SLATES. REPLACE ALL DEFECTIVE SLATES BEFORE COMMENCING PV INSTALLATION. SLATES ARE FRAGILE — EXTREME CARE REQUIRED.',
+        'SLATE NAIL FIXINGS: CONFIRM SLATE NAIL CONDITION DURING HOOK INSTALLATION. CORRODED OR FAILED NAILS MUST BE REPLACED ON RE-BEDDING.',
+        'DUST SHEET PROTECTION: PLACE PROTECTION BOARDS ON UNDISTURBED SECTIONS OF THE SLATE ROOF TO PREVENT OPERATIVES CRACKING SLATES. SLATE ROOFS HAVE ZERO LOAD-BEARING CAPACITY BETWEEN BATTENS.',
+        'ROOF SPACE SURVEY: ACCESS THE ROOF SPACE (LOFT) PRIOR TO WORKS TO IDENTIFY RAFTER POSITIONS AND CONFIRM TIMBER CONDITION.',
+      ];
+    case 'trapezoidal':
+      return [
+        'SHEET CONDITION SURVEY: INSPECT ALL TRAPEZOIDAL PROFILE SHEETING FOR CORROSION, DAMAGE, OR FAILED FASTENERS. REPLACE OR TREAT ANY CORRODED FASTENERS BEFORE COMMENCING WORKS.',
+        'FIXINGS TO PURLINS: CONFIRM PURLIN POSITIONS AND CONDITION PRIOR TO MARKING OUT THE RAIL LAYOUT. RAIL FIXINGS MUST PASS THROUGH THE CROWN OF THE PROFILE INTO THE PURLIN BELOW — NEVER FIX THROUGH THE VALLEY.',
+        'ROOF DEFLECTION: DO NOT WALK FREELY ON THE METAL SHEETING BETWEEN PURLINS. USE WALKING BOARDS SPANNING PURLINS AT ALL TIMES.',
+        'WEATHER SEAL: ENSURE ALL FASTENER PENETRATIONS ARE SEALED WITH THE SPECIFIED EPDM OR NEOPRENE GASKETS TO MAINTAIN ROOF WEATHERTIGHTNESS.',
+      ];
+    case 'standing-seam':
+      return [
+        'SEAM CONDITION SURVEY: INSPECT ALL STANDING SEAMS FOR CORRECT PROFILE, CORROSION, OR DAMAGE BEFORE CLAMP INSTALLATION. CLAMPS MUST ONLY BE FITTED TO SEAMS THAT ARE STRUCTURALLY SOUND.',
+        'CLAMP POSITIONS: MARK CLAMP POSITIONS IN ACCORDANCE WITH THE STRUCTURAL DESIGN LAYOUT. CLAMPS MUST BE POSITIONED AT INTERVALS SPECIFIED IN THE WIND LOAD CALCULATION. DO NOT IMPROVISE CLAMP POSITIONS ON SITE.',
+        'CLAMP TORQUE: ALL CLAMPS TO BE FITTED AND TIGHTENED TO THE MANUFACTURER\'S SPECIFIED TORQUE SETTING USING A CALIBRATED TORQUE WRENCH. OVER-TIGHTENING WILL DAMAGE THE SEAM PROFILE.',
+        'NO PENETRATIONS: STANDING SEAM SYSTEMS MUST NOT BE DRILLED, PENETRATED, OR MECHANICALLY FIXED IN ANY OTHER WAY. ALL FIXINGS ARE VIA APPROVED SEAM CLAMPS ONLY.',
+      ];
+    case 'wall-facade':
+      return [
+        'SUBSTRATE SURVEY: CARRY OUT A FULL SURVEY OF THE WALL SUBSTRATE (MASONRY, CLADDING, INSULATION TYPE) TO CONFIRM FIXING VIABILITY AND LOAD CAPACITY BEFORE DESIGNING THE BRACKET LAYOUT.',
+        'CAVITY WALL CONSIDERATION: IF FIXING INTO A CAVITY WALL, APPROVED STRUCTURAL FIXINGS RATED FOR THE SPAN MUST BE USED. CONFIRM INSULATION TYPE IN CAVITY WILL NOT BE COMPROMISED BY FIXINGS.',
+        'FIRE PERFORMANCE: WALL FAÇADE INSTALLATIONS MUST COMPLY WITH BUILDING REGULATIONS PART B (FIRE SAFETY). CONFIRM FIRE CLASSIFICATION OF ALL MATERIALS USED. PARTICULARLY IMPORTANT FOR BUILDINGS OVER 18M.',
+        'WATERPROOFING: ALL BRACKET PENETRATIONS THROUGH THE EXTERNAL WALL ENVELOPE MUST BE MADE WATERTIGHT WITH APPROVED SEALANT SYSTEMS. INSPECT AND SIGN OFF EACH PENETRATION BEFORE COVERING.',
+      ];
+    default: return [];
+  }
+}
+
+// ── MOUNT-SPECIFIC INSTALLATION STEPS ──
+function getMountInstallSteps(mount, roof) {
+  switch(mount) {
+    case 'vdv-l10':
+      return [
+        'ROOF PROTECTION: LAY VDV BASE PLATES AND RUBBER PROTECTION PADS ACROSS THE MEMBRANE SURFACE IN ACCORDANCE WITH THE DESIGN LAYOUT. ENSURE NO DIRECT METAL-TO-MEMBRANE CONTACT.',
+        'FRAME ASSEMBLY: ASSEMBLE THE VAN DER VALK L10 FRAMES AND WIND DEFLECTORS ON GROUND LEVEL WHERE POSSIBLE, THEN LIFT TO ROOF FOR POSITIONING.',
+        'LAYOUT: POSITION FRAMES IN STRICT ACCORDANCE WITH THE DESIGN DRAWING, INCLUDING CORRECT ORIENTATION AND ROW SPACING FOR THE WIND LOAD AND BALLAST CALCULATION.',
+        'BALLAST INSTALLATION: INSTALL BALLAST BLOCKS INTO THE MASS CARRIERS. TOTAL BALLAST WEIGHT AND DISTRIBUTION MUST EXACTLY MATCH THE STRUCTURAL WIND-LOADING REPORT. DO NOT SUBSTITUTE BALLAST TYPE OR QUANTITY.',
+        'CONTAINMENT: LAY OUT ALL DC CABLE MANAGEMENT CHANNELS AND CONTAINMENT FROM THE ROOF CABLE ENTRY POINT TO THE ARRAY AREA BEFORE PANEL INSTALLATION.',
+      ];
+    case 'hook-tile':
+      return [
+        'MARK OUT HOOK POSITIONS: MARK RAFTER POSITIONS ON THE ROOF SURFACE USING A BATTEN FINDER OR BY ACCESSING THE LOFT. HOOK POSITIONS MUST BE ON RAFTERS ONLY — NEVER BETWEEN RAFTERS INTO BATTENS ALONE.',
+        'TILE REMOVAL: CAREFULLY LIFT TILES AT EACH HOOK POSITION USING A TILE LIFTER TOOL. STACK LIFTED TILES SAFELY ON THE ROOF USING A TILE TRAY. DO NOT DROP TILES ONTO THE ROOF SURFACE OR SCAFFOLDING BELOW.',
+        'HOOK INSTALLATION: FIT APPROVED TILE HOOKS TO THE RAFTER AT THE CORRECT POSITION FOR THE TILE PROFILE IN USE. TIGHTEN ALL FIXINGS TO THE MANUFACTURER\'S SPECIFIED TORQUE. ENSURE THE HOOK PROTRUDES CORRECTLY THROUGH THE TILE COURSE.',
+        'TILE REINSTATEMENT: CAREFULLY REFIT TILES AROUND THE HOOK, CUTTING TILES AS REQUIRED TO ENSURE A WEATHERTIGHT FIT. REPLACE ANY TILES DAMAGED DURING REMOVAL.',
+        'RAIL INSTALLATION: FIT ALUMINIUM RAILS TO THE HOOKS AND LEVEL IN ACCORDANCE WITH THE DESIGN LAYOUT. CHECK ALL RAIL-TO-HOOK CONNECTIONS ARE TORQUED TO SPECIFICATION.',
+        'CONTAINMENT: LAY OUT CABLE MANAGEMENT AND DC CONTAINMENT FROM THE ROOF ENTRY POINT TO THE ARRAY AREA UNDER OR ALONGSIDE THE RAIL SYSTEM.',
+      ];
+    case 'hook-slate':
+      return [
+        'MARK OUT HOOK POSITIONS: IDENTIFY RAFTER POSITIONS BY ACCESSING THE LOFT SPACE. MARK POSITIONS ON THE ROOF USING CHALK. SLATE HOOKS MUST FIX DIRECTLY INTO RAFTERS.',
+        'SLATE REMOVAL: REMOVE SLATES AT HOOK POSITIONS USING APPROVED SLATE TOOLS. SLATES ARE FRAGILE — EXTREME CARE REQUIRED. DO NOT STAND ON EXPOSED BATTENS. STORE REMOVED SLATES SAFELY IN SLATE RACKS.',
+        'HOOK INSTALLATION: FIT APPROVED SLATE HOOKS (DESIGNED FOR THE SPECIFIC SLATE THICKNESS IN USE) INTO THE RAFTER AT THE CORRECT FIXING POINT. TIGHTEN ALL FIXINGS TO MANUFACTURER\'S TORQUE SPECIFICATION.',
+        'SLATE REINSTATEMENT: CAREFULLY REFIT SLATES AROUND THE HOOK. USE A SLATE RIP AND BOSSING MALLET FOR ANY CUTTING REQUIRED. REPLACE ALL CRACKED OR DAMAGED SLATES WITH MATCHING MATERIAL.',
+        'RAIL INSTALLATION: FIT ALUMINIUM RAILS TO THE HOOKS AND LEVEL IN ACCORDANCE WITH THE DESIGN LAYOUT. CONFIRM ALL CONNECTIONS ARE SECURE AND TORQUED TO SPECIFICATION.',
+        'CONTAINMENT: LAY OUT CABLE MANAGEMENT AND DC CONTAINMENT FROM THE ROOF ENTRY POINT TO THE ARRAY AREA.',
+      ];
+    case 'standing-seam-clamps':
+      return [
+        'MARK OUT CLAMP POSITIONS: MARK CLAMP POSITIONS ON THE STANDING SEAMS IN ACCORDANCE WITH THE STRUCTURAL DESIGN LAYOUT AND WIND LOAD CALCULATION. USE A TAPE MEASURE AND CHALK MARKER — DO NOT SCRIBE OR SCORE THE SEAM.',
+        'CLAMP FITTING: FIT APPROVED STANDING SEAM CLAMPS OVER THE SEAM PROFILE AT THE MARKED POSITIONS. ENSURE THE CLAMP BASE SEATS FULLY AND CORRECTLY ON THE SEAM GEOMETRY BEFORE TIGHTENING.',
+        'TORQUE TIGHTENING: TIGHTEN ALL CLAMP FIXING BOLTS TO THE MANUFACTURER\'S SPECIFIED TORQUE USING A CALIBRATED TORQUE WRENCH. RECORD TORQUE VALUES IN THE INSTALLATION LOG.',
+        'RAIL INSTALLATION: FIT ALUMINIUM MOUNTING RAILS TO THE CLAMPS IN ACCORDANCE WITH THE DESIGN LAYOUT. LEVEL AND ALIGN RAILS BEFORE FINAL TIGHTENING. CHECK ALL T-BOLTS AND CONNECTIONS.',
+        'CONTAINMENT: LAY OUT CABLE MANAGEMENT AND DC CONTAINMENT ALONG THE RAIL SYSTEM FROM THE ROOF ENTRY POINT TO THE ARRAY AREA.',
+      ];
+    case 'trap-rail':
+      return [
+        'MARK OUT RAIL POSITIONS: MARK PURLIN POSITIONS AND RAIL FIXING POINTS ACROSS THE TRAPEZOIDAL SHEETING IN ACCORDANCE WITH THE STRUCTURAL DESIGN LAYOUT.',
+        'FIXING PREPARATION: AT EACH FIXING POINT, CONFIRM THE FIXING WILL PASS THROUGH THE CROWN OF THE TRAPEZOIDAL PROFILE INTO THE PURLIN BELOW. NEVER FIX THROUGH THE VALLEY.',
+        'RAIL INSTALLATION: FIT APPROVED TRAPEZOIDAL ROOF RAIL BRACKETS TO THE SHEETING AND PURLIN, USING APPROVED FASTENERS WITH EPDM OR NEOPRENE SEALING WASHERS. TIGHTEN TO MANUFACTURER\'S TORQUE SPECIFICATION.',
+        'WEATHERTIGHTNESS: INSPECT ALL FIXING PENETRATIONS AND CONFIRM SEALING WASHERS ARE CORRECTLY COMPRESSED TO FORM A WEATHERTIGHT SEAL. APPLY ADDITIONAL APPROVED SEALANT IF SPECIFIED.',
+        'RAIL FITTING: FIT ALUMINIUM MOUNTING RAILS TO THE BRACKETS IN ACCORDANCE WITH THE DESIGN LAYOUT. LEVEL AND ALIGN BEFORE FINAL TIGHTENING.',
+        'CONTAINMENT: LAY OUT CABLE MANAGEMENT AND DC CONTAINMENT ALONG THE RAIL SYSTEM FROM THE ROOF ENTRY POINT TO THE ARRAY AREA.',
+      ];
+    case 'bauder-xl':
+      return [
+        'BAUDER SYSTEM COMPLIANCE: ALL WORKS TO BE CARRIED OUT IN STRICT ACCORDANCE WITH BAUDER XL SYSTEM INSTALLATION GUIDELINES AND THE PROJECT-SPECIFIC BAUDER DESIGN PACKAGE.',
+        'MEMBRANE INSPECTION: INSPECT THE BAUDER WARM ROOF MEMBRANE FOR ANY EXISTING DAMAGE, BUBBLING, OR DELAMINATION. ANY DEFECTS MUST BE REPORTED AND RECTIFIED BY A BAUDER-APPROVED CONTRACTOR BEFORE PV INSTALLATION COMMENCES.',
+        'BASE LAYER: INSTALL BAUDER XL BASE LAYER PANELS ACROSS THE ARRAY AREA AS SPECIFIED IN THE BAUDER DESIGN. ENSURE CORRECT ORIENTATION AND ALIGNMENT.',
+        'PANEL SECURING: SECURE PV MODULES INTO THE BAUDER XL RETENTION SYSTEM PER MANUFACTURER INSTRUCTIONS. CONFIRM PANEL LOAD DOES NOT EXCEED THE BAUDER SYSTEM\'S RATED CAPACITY.',
+        'PERIMETER DETAILING: COMPLETE ALL PERIMETER TRIMS, EDGE DETAILS, AND UPSTAND FLASHINGS IN ACCORDANCE WITH THE BAUDER SYSTEM DESIGN TO MAINTAIN ROOF WARRANTY.',
+        'CONTAINMENT: LAY OUT CABLE MANAGEMENT AND DC CONTAINMENT FROM THE ROOF ENTRY POINT TO THE ARRAY AREA.',
+      ];
+    case 'bauder-bio':
+      return [
+        'BAUDER SYSTEM COMPLIANCE: ALL WORKS TO BE CARRIED OUT IN STRICT ACCORDANCE WITH BAUDER BIO SYSTEM INSTALLATION GUIDELINES AND THE PROJECT-SPECIFIC BAUDER DESIGN PACKAGE.',
+        'SUBSTRATE PREPARATION: PREPARE THE BIODIVERSE SUBSTRATE LAYER IN THE DESIGNATED ARRAY ZONE IN ACCORDANCE WITH THE BAUDER BIO SPECIFICATION. PROTECT ADJACENT VEGETATION ZONES FROM COMPACTION AND CONTAMINATION.',
+        'ROOT BARRIER INTEGRITY: CONFIRM THE ROOT BARRIER AND WATERPROOFING MEMBRANE ARE UNDAMAGED THROUGHOUT THE WORKS. NO PENETRATIONS PERMITTED WITHOUT BAUDER WRITTEN APPROVAL.',
+        'BAUDER BIO FRAME INSTALLATION: INSTALL BAUDER BIO FRAMES AT THE POSITIONS SPECIFIED IN THE DESIGN LAYOUT. CONFIRM FRAME POSITIONS DO NOT COMPROMISE DRAINAGE PATHWAYS.',
+        'BALLAST / SUBSTRATE REINSTATEMENT: FOLLOWING FRAME INSTALLATION, REINSTATE THE BIODIVERSE SUBSTRATE LAYER AROUND THE FRAMES TO THE SPECIFIED DEPTH.',
+        'PANEL SECURING: SECURE PV MODULES INTO THE BAUDER BIO RETENTION SYSTEM PER MANUFACTURER INSTRUCTIONS.',
+        'CONTAINMENT: LAY OUT CABLE MANAGEMENT AND DC CONTAINMENT FROM THE ROOF ENTRY POINT TO THE ARRAY AREA.',
+      ];
+    default:
+      return [
+        'SETTING OUT: MEASURE AND MARK OUT THE MOUNTING SYSTEM POSITIONS IN ACCORDANCE WITH THE DESIGN LAYOUT.',
+        'MOUNTING INSTALLATION: INSTALL MOUNTING SYSTEM AS PER MANUFACTURER INSTRUCTIONS AND PROJECT-SPECIFIC DESIGN.',
+        'CONTAINMENT: LAY OUT CABLE MANAGEMENT AND DC CONTAINMENT FROM THE ROOF ENTRY POINT TO THE ARRAY AREA.',
+      ];
+  }
+}
+
+function buildJobSpec() {
+  const roof = state.rooftype;
+  const mount = state.mountsys;
+  const inv = V('inverterdetail') || 'inverter(s)';
+  const jt = state.jobtype;
+
+  const roofDesc = ROOF_DESC[roof] || 'ROOF';
+  const mountDesc = mount === 'other-mount' ? (V('other-mount-text') || 'SPECIFIED MOUNTING SYSTEM') : (MOUNT_DESC[mount] || 'MOUNTING SYSTEM');
+
+  let greenRoofNote = roof === 'green-roof' ? 'THE EXISTING BIODIVERSE / GREEN ROOF SYSTEM WILL BE PROTECTED THROUGHOUT INSTALLATION. ' : '';
+  let slateNote = roof === 'pitched-slate' ? 'EXTREME CARE WILL BE TAKEN TO PREVENT DAMAGE TO THE SLATE COVERING. ' : '';
+  let facadeNote = roof === 'wall-facade' ? 'ALL BRACKET PENETRATIONS THROUGH THE EXTERNAL WALL ENVELOPE WILL BE MADE WATERTIGHT AND COMPLIANT WITH BUILDING REGULATIONS PART B. ' : '';
+
+  let electricalDesc = jt === 'construction'
+    ? 'ELECTRICAL WORKS INCLUDE CONNECTING PANEL STRINGS, INSTALLING ALL DC CONTAINMENT AND CABLING TO THE INVERTER STATION, INSTALLING CONTROL GEAR (DC/AC ISOLATORS, INVERTERS, AND GENERATION METERS), CONNECTING AC OUTPUT CABLES TO THE AC ISOLATOR PROVIDED BY THE M&E CONTRACTOR, COMPREHENSIVE TESTING TO BS EN 62446, AND FULL SYSTEM COMMISSIONING.'
+    : jt === 'battery'
+    ? 'WORKS INCLUDE CONNECTING PANEL STRINGS, INSTALLING ALL DC CONTAINMENT AND CABLING, INSTALLING INVERTER(S), BATTERY STACKS, AND ALL ASSOCIATED CONTROL GEAR (DC/AC ISOLATORS, EMERGENCY SHUTDOWN / FIREMAN\'S SWITCH, GENERATION METERS), DUAL SUPPLY LABELLING, LOTO PROCEDURES DURING AC TIE-IN, FIRE SUPPRESSION READINESS (CO2 / LITH-EX), FULL ELECTRICAL INSTALLATION IN ACCORDANCE WITH BS 7671, COMPREHENSIVE TESTING TO BS EN 62446, AND FULL SYSTEM COMMISSIONING INCLUDING G98/G99 NOTIFICATION.'
+    : 'ELECTRICAL WORKS INCLUDE CONNECTING PANEL STRINGS, INSTALLING ALL DC CONTAINMENT AND CABLING TO THE INVERTER STATION, INSTALLING ALL CONTROL GEAR (DC/AC ISOLATORS, INVERTERS, GENERATION METERS), RUNNING AC CABLING FROM THE INVERTER TO THE DISTRIBUTION BOARD, FULL ELECTRICAL INSTALLATION IN ACCORDANCE WITH BS 7671, COMPREHENSIVE TESTING TO BS EN 62446, AND FULL SYSTEM COMMISSIONING INCLUDING G98/G99 NOTIFICATION.';
+
+  const size = V('systemsize') ? ` (${V('systemsize')} KWP)` : '';
+  return `TO INSTALL SOLAR PV MODULES${size} ONTO A ${roofDesc} USING THE ${mountDesc}. ${greenRoofNote}${slateNote}${facadeNote}FURTHER WORKS INCLUDE INSTALLING ${inv} AND ALL DC CONTAINMENT AND CABLING. ${electricalDesc}`;
+}
+
+function getMethodSections() {
+  const jt = state.jobtype;
+  const mount = state.mountsys;
+  const roof = state.rooftype;
+  const heightaccess = state.heightaccess;
+  const liftMethod = V('liftingmethod') || 'ON-SITE LIFTING EQUIPMENT';
+
+  const liftDescMap = {
+    'scaffold':   'SCAFFOLD HOIST / GIN WHEEL',
+    'mewp':       'MEWP BASKET',
+    'telehandler':'ON-SITE TELEHANDLER / CRANE',
+    'mobile-tower':'GIN WHEEL / MOBILE SCAFFOLD TOWER HOIST',
+    'permanent':  'PERMANENT ROOF ACCESS HATCH / MECHANICAL LIFT',
+    'mansafe':    'GIN WHEEL / MANUAL LIFT (OPERATIVES CONNECTED TO MANSAFE SYSTEM AT ALL TIMES)',
+    'ladder':     'GIN WHEEL (LADDERS FOR PERSONNEL ONLY — NO MATERIALS ON LADDERS)',
+  };
+  const liftDesc = liftDescMap[heightaccess] || liftMethod;
+
+  const roofPrework = getRoofPreworkSteps(roof);
+  const mountSteps = getMountInstallSteps(mount, roof);
+
+  // Roof-specific panel-level notes
+  let panelHandlingNotes = [];
+  if (roof === 'pitched-tile' || roof === 'pitched-slate') {
+    panelHandlingNotes.push('PANEL PLACEMENT ON PITCHED ROOF: USE A PANEL CARRIER TOOL OR ROPE AND PULLEY SYSTEM TO POSITION PANELS ON THE PITCH. DO NOT SLIDE PANELS ACROSS THE ROOF SURFACE.');
+    panelHandlingNotes.push('ROOF BOOTS / PROTECTION: OPERATIVES TO WEAR SOFT-SOLED ROOF BOOTS AND USE ROOF LADDERS / CRAWLING BOARDS AT ALL TIMES ON THE PITCH. NEVER STAND DIRECTLY ON TILES OR SLATES.');
+  }
+  if (roof === 'wall-facade') {
+    panelHandlingNotes.push('VERTICAL INSTALLATION: PANELS TO BE INSTALLED VERTICALLY USING APPROVED LIFTING AIDS. ENSURE ADEQUATE EDGE PROTECTION AT ALL WORKING LEVELS. TWO-PERSON LIFT MINIMUM FOR EACH MODULE.');
+  }
+  if (roof === 'standing-seam' || roof === 'trapezoidal') {
+    panelHandlingNotes.push('METAL ROOF WALKING: USE WALKING BOARDS OR RUBBER-SOLED SHOES ACROSS METAL PROFILES AT ALL TIMES. NEVER WALK IN THE VALLEY OF TRAPEZOIDAL PROFILE — WALK ON THE CROWN ABOVE THE PURLIN.');
+  }
+
+  const electricalSteps = jt === 'construction' ? [
+    'LABELLING: ALL DC CABLES MUST BE LABELLED WITH "DANGER LIVE DC" SOLAR STICKERS IMMEDIATELY ON INSTALLATION.',
+    'CABLE ROUTING: RUN DC CABLES FROM THE ARRAY TO INVERTER LOCATIONS VIA AGREED CONTAINMENT ROUTES. ALL CABLES TO BE CLIPPED OR CONTAINED AT INTERVALS NOT EXCEEDING 400MM.',
+    'MC4 CONNECTORS: CONNECT DC STRING CABLES USING APPROVED MC4 CONNECTORS. DO NOT MATE MC4 CONNECTORS UNDER LOAD — ENSURE DC ISOLATORS ARE IN THE OPEN POSITION BEFORE CONNECTING.',
+    'DC ISOLATION: INSTALL AND LABEL DC STRING ISOLATORS AND ARRAY ISOLATORS IN THE AGREED POSITIONS.',
+    'INVERTER INSTALL: MOUNT INVERTERS IN THE AGREED LOCATIONS IN ACCORDANCE WITH THE MANUFACTURER\'S INSTALLATION REQUIREMENTS (CLEARANCES, VENTILATION, ORIENTATION).',
+    'AC TERMINATION: RUN AC CABLING FROM THE INVERTER AND CONNECT TO THE AC ISOLATOR PROVIDED BY THE M&E CONTRACTOR. CONFIRM AC SUPPLY IS ISOLATED BEFORE MAKING CONNECTIONS.',
+    'METERING: INSTALL AND CONNECT THE MID-APPROVED GENERATION METER IN THE AGREED POSITION.',
+  ] : jt === 'battery' ? [
+    'DUAL SUPPLY LABELLING: ALL DC AND AC CABLES MUST BE PERMANENTLY LABELLED "DANGER – LIVE DC" AND "WARNING: DUAL SUPPLY" IMMEDIATELY ON INSTALLATION.',
+    'CABLE ROUTING: RUN DC CABLES FROM THE ARRAY TO INVERTER VIA AGREED CONTAINMENT ROUTES. ALL CABLES TO BE CLIPPED AT INTERVALS NOT EXCEEDING 400MM.',
+    'MC4 CONNECTORS: CONNECT DC STRING CABLES USING APPROVED MC4 CONNECTORS WITH DC ISOLATORS IN THE OPEN POSITION.',
+    'DC ISOLATION: INSTALL AND LABEL ALL DC STRING ISOLATORS, ARRAY ISOLATORS, AND BATTERY DC ISOLATORS. BATTERY DC ISOLATOR MUST BE PHYSICALLY LOCKABLE (LOTO COMPATIBLE).',
+    'INVERTER INSTALL: SECURELY MOUNT THE INVERTER IN THE AGREED LOCATION. ENSURE REQUIRED CLEARANCES FOR COOLING AND VENTILATION ARE MAINTAINED PER MANUFACTURER SPEC.',
+    'AC INFRASTRUCTURE: RUN AC CABLING FROM THE INVERTER STATION TO THE AGREED DISTRIBUTION BOARD. ALL ISOLATIONS AND PLANNED SHUTDOWNS TO BE PRE-AGREED IN WRITING WITH CLIENT AND SITE MANAGER MIN. 48 HOURS IN ADVANCE.',
+    'EMERGENCY SHUTDOWN / FIREMAN\'S SWITCH: INSTALL THE FIREMAN\'S SWITCH IN THE POSITION AGREED WITH THE STATION COMMANDER / BUILDING MANAGEMENT. TEST OPERATION AND RECORD RESULTS.',
+    'METERING: INSTALL AND CONNECT THE MID-APPROVED GENERATION METER.',
+    'FINAL CONNECTION: CONNECT SYSTEM TO CLIENT\'S DISTRIBUTION BOARD. APPLY LOTO DURING AC TIE-IN PHASE.',
+  ] : [
+    'LABELLING: ALL DC CABLES MUST BE LABELLED WITH "DANGER LIVE DC" SOLAR STICKERS IMMEDIATELY ON INSTALLATION.',
+    'CABLE ROUTING: RUN DC CABLES FROM THE ARRAY TO INVERTER LOCATIONS VIA AGREED CONTAINMENT ROUTES. ALL CABLES TO BE CLIPPED OR CONTAINED AT INTERVALS NOT EXCEEDING 400MM.',
+    'MC4 CONNECTORS: CONNECT DC STRING CABLES USING APPROVED MC4 CONNECTORS. DO NOT MATE MC4 CONNECTORS UNDER LOAD — ENSURE DC ISOLATORS ARE IN THE OPEN POSITION BEFORE CONNECTING.',
+    'DC ISOLATION: INSTALL AND LABEL DC STRING ISOLATORS AND ARRAY ISOLATORS IN THE AGREED POSITIONS.',
+    'INVERTER INSTALL: MOUNT INVERTERS IN THE AGREED LOCATIONS IN ACCORDANCE WITH THE MANUFACTURER\'S INSTALLATION REQUIREMENTS.',
+    'AC INFRASTRUCTURE: RUN AC CABLING FROM THE INVERTER STATION TO THE AGREED DISTRIBUTION BOARD LOCATION, INSTALLING ALL NECESSARY CONTAINMENT AND SUPPORTS.',
+    'METERING: INSTALL AND CONNECT THE MID-APPROVED GENERATION METER.',
+    'FINAL CONNECTION: CONNECT THE PV ARRAY OUTPUT TO THE CLIENT\'S DISTRIBUTION BOARD. ALL ISOLATIONS AND PLANNED SHUTDOWNS TO BE PRE-AGREED IN WRITING WITH THE CLIENT AND SITE MANAGER A MINIMUM OF 48 HOURS IN ADVANCE.',
+  ];
+
+  // Battery-specific installation section
+  const batterySection = jt === 'battery' ? [{
+    title: `${roofPrework.length > 0 ? 5 : 4}. BATTERY ENERGY STORAGE SYSTEM (BESS) INSTALLATION`,
+    steps: [
+      'THERMAL SAFETY: MARK OUT BATTERY STACK POSITIONS ENSURING A MINIMUM 300MM CLEARANCE FROM ALL WALLS AND ADJACENT EQUIPMENT FOR HEAT DISSIPATION. DO NOT REDUCE CLEARANCES FOR ANY REASON.',
+      'COMBUSTIBLES: CONFIRM THE BATTERY ROOM IS COMPLETELY CLEAR OF ALL COMBUSTIBLE MATERIALS AND PACKAGING BEFORE COMMENCING INSTALLATION.',
+      'MANUAL HANDLING (STAIRS/INTERNAL): IF BATTERY STACKS MUST BE MOVED VIA STAIRS OR INTERNAL ROUTES, BREAK DOWN INTO INDIVIDUAL MODULES TO ENSURE EACH LIFT REMAINS WITHIN THE 25KG PER PERSON LIMIT. USE A 2-PERSON LIFT OR SACK TRUCK WHERE REQUIRED.',
+      'INVERTER HANDLING: USE A 2-PERSON LIFT OR MECHANICAL AID TO MOVE THE INVERTER TO ITS FINAL MOUNTING POSITION. CONFIRM FLOOR/WALL FIXING CAPACITY BEFORE INSTALLATION.',
+      'STACK ASSEMBLY: ASSEMBLE BATTERY STACKS IN STRICT ACCORDANCE WITH MANUFACTURER\'S INSTRUCTIONS. DO NOT USE DAMAGED, SWOLLEN, OR VISIBLY DEFECTIVE MODULES — REPORT AND RETURN TO MANUFACTURER.',
+      'LOTO: APPLY LOCK-OUT / TAG-OUT TO THE BATTERY DC ISOLATOR THROUGHOUT THE INSTALLATION AND AC TIE-IN PHASES. RECORD ISOLATION IN THE SITE LOTO LOG.',
+      'FIRE SUPPRESSION READINESS: A CO2 OR LITH-EX EXTINGUISHER MUST BE PRESENT IN THE BATTERY ROOM FROM FIRST MODULE INSTALLATION AND THROUGHOUT ALL COMMISSIONING. CONFIRM LOCATION IS ACCESSIBLE AND UNOBSTRUCTED.',
+    ]
+  }] : [];
+
+  const sections = [
+    {
+      title: '1. GENERAL SITE REQUIREMENTS & SAFETY',
+      steps: [
+        'INDUCTIONS: ALL OPERATIVES MUST COMPLETE THE SITE INDUCTION BEFORE COMMENCING ANY WORK.',
+        jt === 'battery'
+          ? 'PARKING: ALL VEHICLES MUST BE PARKED IN ACCORDANCE WITH SITE INSTRUCTIONS. EMERGENCY ACCESS ROUTES, FIRE APPLIANCE BAYS, AND DISABLED BAYS MUST NEVER BE OBSTRUCTED AT ANY TIME.'
+          : 'PARKING: ALL VEHICLES MUST BE PARKED IN ACCORDANCE WITH SITE INSTRUCTIONS. EMERGENCY ACCESS ROUTES AND DISABLED BAYS MUST NEVER BE OBSTRUCTED.',
+        'COMMUNICATION: PROJECT MANAGERS AND SITE SUPERVISORS TO REMAIN IN CONSTANT LIAISON THROUGHOUT ALL STAGES OF THE PROJECT.',
+        'PPE: MANDATORY PPE AT ALL TIMES AS SPECIFIED IN THIS DOCUMENT. NON-COMPLIANCE IS A DISCIPLINARY MATTER.',
+        'RAMS & BRIEFING: THIS RAMS DOCUMENT MUST BE BRIEFED AND SIGNED BY ALL STAFF BEFORE WORK STARTS ON EACH SEPARATE DAY. ANY SCOPE CHANGES OR NEW HAZARDS REQUIRE SITE MANAGER APPROVAL AND A DYNAMIC RISK ASSESSMENT (DRA).',
+        'PRE-INSTALL SURVEY: CONDUCT A FULL SITE SURVEY PRIOR TO INSTALLATION. CHECK ROOF CONDITION, EXISTING SERVICES, PLANNED CABLE ROUTES, AND CONFIRM STRUCTURAL REPORT RECOMMENDATIONS HAVE BEEN ACTIONED.',
+        ...(jt === 'battery' ? ['STATION COMMANDER / BUILDING MANAGEMENT LIAISON: ALL WORKS MUST BE COORDINATED WITH THE STATION COMMANDER OR BUILDING MANAGEMENT TEAM. ENSURE EMERGENCY RESPONSE ROUTES, APPLIANCE BAYS, AND OPERATIONAL READINESS ARE NEVER COMPROMISED.'] : []),
+      ]
+    },
+    {
+      title: '2. DELIVERIES & LOGISTICS',
+      steps: [
+        'BOOKING: ALL DELIVERIES MUST BE BOOKED IN ADVANCE WITH SITE MANAGEMENT. ARTIC OR LONG-WHEEL-BASE DELIVERIES REQUIRE SPECIFIC VEHICLE ACCESS CONFIRMATION.',
+        'UNLOADING: UTILISE ON-SITE UNLOADING FACILITIES AS DIRECTED BY SITE MANAGEMENT. CONFIRM GROUND CONDITIONS ARE SUITABLE BEFORE DEPLOYING MECHANICAL HANDLING EQUIPMENT.',
+        'STORAGE: THE LAY-DOWN AREA FOR ALL PV EQUIPMENT AND MOUNTING COMPONENTS MUST BE PRE-AGREED WITH SITE MANAGEMENT. PANELS TO BE STORED UPRIGHT IN APPROVED RACKS — NEVER FLAT-STACKED WITHOUT ADEQUATE SUPPORT.',
+        jt === 'battery'
+          ? 'BATTERY STAGING: BATTERY STACKS MUST BE STORED IN A DRY, SECURE, LEVEL LOCATION AWAY FROM IGNITION SOURCES AND COMBUSTIBLES. DAMAGED OR SWOLLEN BATTERY MODULES MUST NOT BE ACCEPTED OR STORED — RETURN TO SUPPLIER IMMEDIATELY.'
+          : 'MATERIALS ON ROOF: ONLY CARRY TO ROOF LEVEL THE MATERIALS REQUIRED FOR THAT SESSION. DO NOT OVER-STOCK THE ROOF TO AVOID OVERLOADING.',
+      ]
+    },
+  ];
+
+  // Roof-specific pre-work section (only if steps exist)
+  if (roofPrework.length > 0) {
+    sections.push({
+      title: `3. ${ROOF_DESC[roof] || 'ROOF'} — SPECIFIC PRE-WORKS & INSPECTION`,
+      steps: roofPrework,
+    });
+  }
+
+  const installSectionNum = roofPrework.length > 0 ? 4 : 3;
+
+  sections.push({
+    title: `${installSectionNum}. PANEL & MOUNTING INSTALLATION`,
+    steps: [
+      `LIFTING TO ROOF: LIFT MOUNTING COMPONENTS AND PV MODULES TO ROOF LEVEL USING ${liftDesc}. ALL MATERIALS MUST BE SECURED AGAINST WIND MOVEMENT DURING LIFTING OPERATIONS.`,
+      ...mountSteps,
+      'DC CABLING: RUN DC CABLES TO STRING POSITIONS AND INSTALL MC4 CONNECTORS BEFORE SECURING PANELS. CABLES TO BE ROUTED TO AVOID DAMAGE FROM MODULE MOVEMENT, UV EXPOSURE, AND CHAFING.',
+      'STRINGING: CONNECT PANEL STRINGS IN STRICT ACCORDANCE WITH THE INVERTER STRINGING DESIGN. DOUBLE-CHECK POLARITY BEFORE MAKING FINAL MC4 CONNECTIONS.',
+      'MODULE FIXING: SECURE PV MODULES TO THE MOUNTING FRAMES USING THE SPECIFIED MID AND END CLAMPS. ALL CLAMPS TO BE TORQUED TO MANUFACTURER\'S SPECIFICATION.',
+      ...panelHandlingNotes,
+      'HANDLING SAFETY: CUT-RESISTANT GLOVES (MIN. CUT LEVEL 5) MUST BE WORN WHEN HANDLING PANELS. TWO-PERSON LIFT FOR MODULES ABOVE 20KG.',
+      'WASTE MANAGEMENT: ALL PACKAGING, OFFCUTS, AND WASTE TO BE REMOVED FROM THE ROOF AND PLACED IN DESIGNATED WASTE CONTAINERS AT THE END OF EACH WORKING DAY.',
+    ]
+  });
+
+  sections.push({
+    title: `${installSectionNum + 1}. ELECTRICAL INSTALLATION`,
+    steps: electricalSteps,
+  });
+
+  // Insert battery section if BESS job
+  batterySection.forEach(s => sections.push(s));
+
+  const commNum = installSectionNum + 2 + batterySection.length;
+
+  sections.push({
+    title: `${commNum}. COMMISSIONING & HANDOVER`,
+    steps: [
+      'SAFE ISOLATION: CHECK AND VERIFY THE AC SUPPLY IS DEAD USING A CALIBRATED GS38-COMPLIANT VOLTAGE INDICATOR AND PROVING UNIT (PROVE-TEST-PROVE) BEFORE MAKING ANY AC CONNECTIONS.',
+      'FINAL TERMINATIONS: CONNECT AC CABLES INTO THE INVERTER OUTPUT TERMINALS, GENERATION METER, AND AC ISOLATOR. CONFIRM ALL CONNECTIONS ARE MADE TO THE CORRECT TORQUE SPECIFICATION.',
+      'DC INTEGRITY CHECKS: INSPECT ALL DC AND AC CABLE ROUTES, CONTAINMENT, AND CONNECTIONS FOR MECHANICAL INTEGRITY AND CORRECT LABELLING BEFORE ENERGISING.',
+      'NON-LIVE TESTING (BS EN 62446): CARRY OUT ALL NON-LIVE TESTS INCLUDING INSULATION RESISTANCE, CONTINUITY, AND POLARITY CHECKS. RECORD ALL RESULTS ON THE ELECTRICAL INSTALLATION CERTIFICATE.',
+      'OPEN CIRCUIT VOLTAGE CHECK: MEASURE VOC OF EACH STRING AGAINST THE DESIGN VALUE. INVESTIGATE AND RESOLVE ANY SIGNIFICANT DISCREPANCY BEFORE CLOSING ISOLATORS.',
+      ...(jt === 'battery' ? [
+        'FIRE SUPPRESSION CHECK: CONFIRM CO2 OR LITH-EX EXTINGUISHER IS PRESENT, CHARGED, AND ACCESSIBLE IN THE BATTERY ROOM BEFORE ANY ENERGISATION.',
+        'FIREMAN\'S SWITCH TEST: VERIFY THE EMERGENCY SHUTDOWN / FIREMAN\'S SWITCH IS OPERATIONAL. TEST AND RECORD RESULTS. CONFIRM LOCATION WITH BUILDING MANAGEMENT / STATION COMMANDER.',
+      ] : []),
+      'ENERGISATION: WITH CONFIRMATION FROM ALL PARTIES, CLOSE ISOLATORS AND ENERGISE THE SYSTEM. MONITOR INVERTER START-UP AND CONFIRM CORRECT OPERATION ON ALL STRINGS.',
+      ...(jt === 'battery' ? ['BATTERY COMMUNICATION: VERIFY BATTERY MANAGEMENT SYSTEM (BMS) COMMUNICATION WITH INVERTER. CONFIRM CORRECT OPERATION AND RECORD COMMISSIONING DATA.'] : []),
+      'PERFORMANCE VERIFICATION: CHECK REAL-TIME GENERATION AGAINST EXPECTED OUTPUT FOR THE CONDITIONS. CONFIRM MONITORING SYSTEM IS CORRECTLY REGISTERED AND COMMUNICATING.',
+      'SITE CLEARANCE: REMOVE ALL TOOLS, EQUIPMENT, PACKAGING, AND DEBRIS FROM THE SITE. LEAVE THE ROOF AND ALL PLANT AREAS IN A CLEAN AND SAFE CONDITION.',
+      'SNAGGING: CARRY OUT A FULL SNAGGING INSPECTION WITH THE CLIENT OR SITE MANAGER. RESOLVE ALL SNAGGING ITEMS BEFORE FINAL SIGN-OFF.',
+      'HANDOVER: HAND OVER ALL AS-BUILT DRAWINGS, ELECTRICAL CERTIFICATES, TEST RESULTS, MCS DOCUMENTATION, INVERTER/BATTERY COMMISSIONING REPORTS, AND O&M MANUALS TO THE CLIENT.',
+    ]
+  });
+
+  return sections;
+}
+
+// ══════════════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════════════
+function V(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+// ══════════════════════════════════════════════
+// SIDEBAR TOGGLE (mobile/tablet)
+// ══════════════════════════════════════════════
+function toggleSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const btn = document.getElementById('hamburger-btn');
+  const isOpen = sidebar.classList.contains('open');
+  sidebar.classList.toggle('open', !isOpen);
+  overlay.classList.toggle('open', !isOpen);
+  btn.classList.toggle('open', !isOpen);
+}
+
+function closeSidebarOnMobile() {
+  if (window.innerWidth <= 1024) {
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    const btn = document.getElementById('hamburger-btn');
+    sidebar.classList.remove('open');
+    overlay.classList.remove('open');
+    btn.classList.remove('open');
+  }
+}
+
+function showSection(name, el) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  const panel = document.getElementById('section-' + name);
+  if (panel) panel.classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'preview') buildAndPreview();
+  closeSidebarOnMobile();
+  // Scroll to top of main content on mobile
+  if (window.innerWidth <= 1024) {
+    const main = document.querySelector('.main');
+    if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function setToggle(key, val, btn) {
+  state[key] = val;
+  const group = document.getElementById(key + 'group');
+  if (group) group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // Show/hide other-mount field
+  if (key === 'mountsys') {
+    document.getElementById('other-mount-field').style.display = val === 'other-mount' ? 'flex' : 'none';
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ══════════════════════════════════════════════
+// INIT – BUILD HAZARD GRID & PPE
+// ══════════════════════════════════════════════
+function initHazardGrid() {
+  const grid = document.getElementById('hazard-grid');
+  grid.innerHTML = '';
+  HAZARDS.forEach(h => {
+    const card = document.createElement('div');
+    card.className = 'hazard-card' + (state.selectedHazards.has(h.id) ? ' selected' : '');
+    card.dataset.id = h.id;
+    const riskClass = h.initial.includes('HIGH') ? 'risk-high' : h.initial.includes('MEDIUM') ? 'risk-med' : 'risk-low';
+    card.innerHTML = `<div class="hazard-title">${h.title}</div><div class="hazard-meta">Persons: ${h.persons}</div><span class="risk-badge ${riskClass}">Initial: ${h.initial}</span>`;
+    card.onclick = () => {
+      const sid = h.id;
+      if (state.selectedHazards.has(sid)) { state.selectedHazards.delete(sid); card.classList.remove('selected'); }
+      else { state.selectedHazards.add(sid); card.classList.add('selected'); }
+    };
+    grid.appendChild(card);
+  });
+}
+
+function initPPE() {
+  const grid = document.getElementById('ppe-grid');
+  grid.innerHTML = '';
+  // default checked
+  ['helmet','hiviz','boots','gloves-cut','glasses'].forEach(id => state.ppeItems.add(id));
+  PPE_ITEMS.forEach(p => {
+    const item = document.createElement('div');
+    item.className = 'ppe-item' + (state.ppeItems.has(p.id) ? ' checked' : '');
+    item.innerHTML = `<input type="checkbox" id="ppe-${p.id}" ${state.ppeItems.has(p.id)?'checked':''}><span class="ppe-icon">${p.icon}</span><span class="ppe-label">${p.label}</span>`;
+    const cb = item.querySelector('input');
+    item.onclick = (e) => {
+      if (e.target !== cb) cb.checked = !cb.checked;
+      if (cb.checked) { state.ppeItems.add(p.id); item.classList.add('checked'); }
+      else { state.ppeItems.delete(p.id); item.classList.remove('checked'); }
+    };
+    grid.appendChild(item);
+  });
+}
+
+function initSigTable() {
+  const tbody = document.getElementById('sig-tbody');
+  tbody.innerHTML = '';
+  for (let i = 0; i < 8; i++) addSigRow();
+}
+
+function addSigRow() {
+  const tbody = document.getElementById('sig-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input type="text" placeholder="Full name"></td><td><input type="text" placeholder="Signature"></td><td><input type="text" placeholder="Date"></td>`;
+  tbody.appendChild(tr);
+}
+
+function addTTKRow() {
+  const tbody = document.getElementById('ttk-sig-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input type="text" placeholder="Full name"></td><td><input type="text" placeholder="Signature"></td><td><input type="text" placeholder="Date"></td><td><input type="text" placeholder="Company"></td>`;
+  tbody.appendChild(tr);
+}
+
+function initTTKTable() {
+  const tbody = document.getElementById('ttk-sig-tbody');
+  tbody.innerHTML = '';
+  for (let i = 0; i < 8; i++) addTTKRow();
+}
+
+// ══════════════════════════════════════════════
+// CUSTOM HAZARDS
+// ══════════════════════════════════════════════
+let customHazardCount = 0;
+function addCustomHazard() {
+  const container = document.getElementById('custom-hazards-container');
+  const id = customHazardCount++;
+  const div = document.createElement('div');
+  div.id = 'ch-' + id;
+  div.style.cssText = 'background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;padding:14px;margin-bottom:12px;';
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong style="font-size:12px;color:var(--gray-700)">Custom Hazard ${id+1}</strong>
+      <button class="btn-remove" onclick="document.getElementById('ch-${id}').remove()">✕ Remove</button>
+    </div>
+    <div class="form-grid" style="margin-bottom:8px">
+      <div class="field">
+        <label>Hazard Title</label>
+        <input type="text" id="ch-title-${id}" placeholder="e.g. Asbestos Containing Materials">
+      </div>
+      <div class="field">
+        <label>Persons at Risk</label>
+        <input type="text" id="ch-persons-${id}" placeholder="E, C, V">
+      </div>
+    </div>
+    <div class="form-grid cols-1" style="margin-bottom:8px">
+      <div class="field">
+        <label>Control Measures</label>
+        <textarea id="ch-controls-${id}" rows="3" placeholder="Describe control measures..."></textarea>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Initial Risk Rating</label>
+        <select id="ch-initial-${id}" class="small-select">
+          <option>HIGH 20</option><option>HIGH 16</option><option>HIGH 15</option>
+          <option>HIGH 12</option><option>HIGH 10</option>
+          <option selected>MEDIUM 9</option><option>MEDIUM 6</option>
+          <option>LOW 5</option><option>LOW 4</option><option>LOW 3</option><option>LOW 2</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Residual Risk Rating</label>
+        <select id="ch-residual-${id}" class="small-select">
+          <option>HIGH 20</option><option>HIGH 16</option>
+          <option>MEDIUM 9</option><option>MEDIUM 6</option><option>MEDIUM 4</option>
+          <option selected>LOW 5</option><option>LOW 4</option><option>LOW 3</option><option>LOW 2</option><option>LOW 1</option>
+        </select>
+      </div>
+    </div>`;
+  container.appendChild(div);
+}
+
+// ══════════════════════════════════════════════
+// METHOD STATEMENT BUILDER
+// ══════════════════════════════════════════════
+function buildMethodAndGo() {
+  buildMethodStatement();
+  showSection('method', document.querySelectorAll('.sidebar-item')[4]);
+}
+
+function buildMethodStatement() {
+  // Set job spec
+  const jsEl = document.getElementById('jobspec');
+  if (!jsEl.value) jsEl.value = buildJobSpec();
+
+  // Set weights
+  const wEl = document.getElementById('weights');
+  const pw = V('panelweight') ? V('panelweight') + 'KG' : 'N/A';
+  const inv = V('inverterdetail') || 'N/A';
+  if (!wEl.value) wEl.value = `PV PANEL – ${pw}   MOUNTING SYSTEM – DEPENDANT – NO MANUAL HANDLING ISSUES WITH MOUNTING EQUIPMENT, NOTHING MORE THAN 5KG   INVERTER – ${inv}`;
+
+  // Build sections
+  const container = document.getElementById('method-sections-container');
+  if (container.innerHTML) return; // don't overwrite if already built
+  const sections = getMethodSections();
+  state.methodSections = sections;
+
+  sections.forEach((section, si) => {
+    const secDiv = document.createElement('div');
+    secDiv.className = 'method-section';
+    secDiv.innerHTML = `<div class="method-section-title">${section.title}</div><div class="method-steps" id="steps-${si}"></div><button class="btn-add-step" onclick="addStep(${si})">＋ Add Step</button>`;
+    container.appendChild(secDiv);
+    section.steps.forEach(step => addStepWithText(si, step));
+  });
+}
+
+let stepCounters = {};
+function addStepWithText(si, text) {
+  if (!stepCounters[si]) stepCounters[si] = 0;
+  const stepsDiv = document.getElementById('steps-' + si);
+  const num = ++stepCounters[si];
+  const div = document.createElement('div');
+  div.className = 'method-step';
+  div.id = `step-${si}-${num}`;
+  div.innerHTML = `<div class="step-num">${num}</div><div class="step-text"><textarea>${text}</textarea></div><button class="btn-remove" title="Remove" onclick="this.parentElement.remove()">✕</button>`;
+  stepsDiv.appendChild(div);
+}
+function addStep(si) { addStepWithText(si, ''); }
+
+function addMethodSection() {
+  const container = document.getElementById('method-sections-container');
+  const si = 'custom-' + Date.now();
+  const secDiv = document.createElement('div');
+  secDiv.className = 'method-section';
+  secDiv.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center">
+    <input type="text" placeholder="Section title (e.g. CONFINED SPACE ENTRY)" style="flex:1;font-weight:700;font-size:12px" class="method-section-title-input">
+    <button class="btn-remove" onclick="this.closest('.method-section').remove()">✕ Remove Section</button>
+  </div>
+  <div class="method-steps" id="steps-${si}"></div>
+  <button class="btn-add-step" onclick="addStep('${si}')">＋ Add Step</button>`;
+  container.appendChild(secDiv);
+}
+
+// ══════════════════════════════════════════════
+// PREVIEW BUILDER
+// ══════════════════════════════════════════════
+function buildAndPreview() {
+  const frame = document.getElementById('preview-frame');
+  const today = new Date().toLocaleDateString('en-GB');
+
+  // Collect personnel
+  const personnelRaw = V('personnel');
+  const personnelLines = personnelRaw.split('\n').filter(l => l.trim());
+
+  // Collect hazards
+  const activeHazards = HAZARDS.filter(h => state.selectedHazards.has(h.id));
+  // Plus custom hazards
+  const customHazardRows = [];
+  document.querySelectorAll('[id^="ch-title-"]').forEach(el => {
+    const idNum = el.id.replace('ch-title-', '');
+    const title = el.value.trim();
+    if (!title) return;
+    customHazardRows.push({
+      title,
+      persons: document.getElementById('ch-persons-' + idNum)?.value || 'E',
+      initial: document.getElementById('ch-initial-' + idNum)?.value || 'MEDIUM 9',
+      residual: document.getElementById('ch-residual-' + idNum)?.value || 'LOW 4',
+      controls: document.getElementById('ch-controls-' + idNum)?.value || '',
+    });
+  });
+  const allHazards = [...activeHazards, ...customHazardRows];
+
+  // Collect PPE
+  const activePPE = PPE_ITEMS.filter(p => state.ppeItems.has(p.id)).map(p => p.label);
+
+  // Collect method statement
+  let methodHTML = '';
+  document.querySelectorAll('.method-section').forEach(sec => {
+    const titleEl = sec.querySelector('.method-section-title, .method-section-title-input');
+    const sectionTitle = titleEl ? (titleEl.value || titleEl.textContent).trim() : '';
+    const steps = [];
+    sec.querySelectorAll('.step-text textarea').forEach(ta => {
+      if (ta.value.trim()) steps.push(ta.value.trim());
+    });
+    if (sectionTitle || steps.length) {
+      methodHTML += `<p style="font-weight:800;font-size:9pt;margin:8px 0 4px;color:#1a6b3a;border-bottom:1px solid #e8f5ed;padding-bottom:3px">${sectionTitle}</p>`;
+      steps.forEach(s => { methodHTML += `<p style="margin:3px 0;font-size:8.5pt">• ${s}</p>`; });
+    }
+  });
+
+  // Collect sign-off rows
+  let sigRows = '';
+  document.querySelectorAll('#sig-tbody tr').forEach(tr => {
+    const cells = tr.querySelectorAll('input');
+    sigRows += `<tr><td style="border:1px solid #bbb;padding:14px 8px;min-height:36px">${cells[0]?.value || ''}</td><td style="border:1px solid #bbb;padding:14px 8px">${cells[1]?.value || ''}</td><td style="border:1px solid #bbb;padding:14px 8px">${cells[2]?.value || ''}</td></tr>`;
+  });
+
+  // Assessment date display
+  const adate = V('assessdate') || today;
+  const rdate = V('reviewdate') || '';
+  const sdate = V('startdate') ? new Date(V('startdate')).toLocaleDateString('en-GB') : 'TBC';
+
+  // Build logo HTML — baked in so iframe capture works
+  const logoImgHTML = window._logoDataURL
+    ? `<img src="${window._logoDataURL}" alt="GreenBridge Renewables" style="height:52px;width:auto;display:block">`
+    : `<div style="font-size:22pt;font-weight:900;color:#1a6b3a;letter-spacing:-1px">GreenBridge Renewables</div>`;
+
+  frame.innerHTML = `
+    <div style="font-family:Arial,sans-serif;font-size:10pt;line-height:1.4">
+
+      <!-- HEADER -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;border-bottom:4px solid #1a6b3a;padding-bottom:8px">
+        <div>
+          ${logoImgHTML}
+          <div style="font-size:8pt;color:#666;margin-top:2px">MCS Certified Commercial Solar PV Installer</div>
+        </div>
+        <div style="text-align:right;font-size:8pt;color:#666">
+          <div>Job Ref: <strong>${V('jobnum')}</strong></div>
+          <div>Version: ${V('version') || 'v1'}</div>
+          <div>Date: ${adate}</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;font-size:14pt;font-weight:900;background:#111;color:white;padding:8px;margin-bottom:10px">RISK ASSESSMENT &amp; METHOD STATEMENT</div>
+
+      <!-- PART A HEADER -->
+      <table style="width:100%;border-collapse:collapse;margin-bottom:4px;font-size:8.5pt">
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700;width:15%">CLIENT</td>
+          <td style="border:1px solid #999;padding:4px 7px;width:25%">${V('client')}</td>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700;width:15%">JOB NUMBER</td>
+          <td style="border:1px solid #999;padding:4px 7px;width:45%">${V('jobnum')}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">PROJECT/SITE</td>
+          <td style="border:1px solid #999;padding:4px 7px;font-weight:700">${V('project')}</td>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">LOCATION</td>
+          <td style="border:1px solid #999;padding:4px 7px">${V('location')}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">PRODUCED BY</td>
+          <td style="border:1px solid #999;padding:4px 7px">${V('producedby')}</td>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">ASSESSMENT DATE</td>
+          <td style="border:1px solid #999;padding:4px 7px">${adate} &nbsp;|&nbsp; REVIEW DATE: ${rdate}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">APPROVED BY</td>
+          <td style="border:1px solid #999;padding:4px 7px;font-style:italic" colspan="3">${V('approvedby')}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">DESCRIPTION</td>
+          <td style="border:1px solid #999;padding:4px 7px" colspan="3">${V('descworks')}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">DURATION</td>
+          <td style="border:1px solid #999;padding:4px 7px" colspan="3">START: ${sdate} &nbsp; TIME: ${V('workhours')} &nbsp; FINISH: ${V('finishdate') || 'TBC'}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">SITE ADDRESS</td>
+          <td style="border:1px solid #999;padding:4px 7px;font-weight:700" colspan="3">${V('address')}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">SCAFFOLD</td>
+          <td style="border:1px solid #999;padding:4px 7px">${V('scaffold')}</td>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">SUPPLIERS</td>
+          <td style="border:1px solid #999;padding:4px 7px">${V('suppliers')}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">SITE ENVIRONMENT</td>
+          <td style="border:1px solid #999;padding:4px 7px" colspan="3">TYPE OF STRUCTURE – ${V('structtype')} &nbsp;|&nbsp; SURROUNDING LAND USE – ${V('landuse')}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">H&amp;S RESPONSIBILITY</td>
+          <td style="border:1px solid #999;padding:4px 7px" colspan="3">${V('hs-responsibility') || 'CHRIS ACTON – DIRECTOR &nbsp;|&nbsp; ANDREW CONNELL – H&amp;S ADVISOR / SSSTS'}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">PERSONNEL</td>
+          <td style="border:1px solid #999;padding:4px 7px" colspan="3">${personnelLines.join('&nbsp;&nbsp;|&nbsp;&nbsp;')}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #999;padding:4px 7px;background:#e8e8e8;font-weight:700">SITE CONTACT</td>
+          <td style="border:1px solid #999;padding:4px 7px" colspan="3">${V('sitecontact')} &nbsp; Mobile: ${V('sitecontactmob')}</td>
+        </tr>
+      </table>
+
+      <!-- PART A RISK ASSESSMENT -->
+      <div style="background:#111;color:white;font-weight:800;font-size:9pt;padding:6px 10px;margin:14px 0 0">PART A – RISK ASSESSMENT DETAILING RISK CONTROL MEASURES</div>
+      <div style="background:#f3f4f6;border:1px solid #ccc;padding:8px 10px;font-size:7.5pt;margin-bottom:8px">
+        THE HAZARDS OF THIS ACTIVITY HAVE BEEN ASSESSED AND ARE DETAILED BELOW. EACH HAZARD HAS BEEN IDENTIFIED AND THEN ASSESSED AS TO THE LIKELIHOOD OF ITS OCCURRENCE × THE SEVERITY OF ANY OUTCOME.
+        THE RISK WILL BE REDUCED BY THE IMPLEMENTATION OF SAFE CONTROLS, INCLUDING A SAFE SEQUENCE OF WORKS. THIS METHOD STATEMENT AND THE APPLICATION OF THESE RISK CONTROL MEASURES WILL BE STRINGENTLY APPLIED BY ON-SITE SUPERVISOR.
+        <table style="border-collapse:collapse;margin-top:8px;font-size:8pt">
+          <tr><td style="border:1px solid #aaa;padding:3px 6px;background:#fee2e2;font-weight:700">HIGH RISK</td><td style="border:1px solid #aaa;padding:3px 6px">WORK NOT TO PROCEED UNTIL CONTROL MEASURES ARE IN PLACE – SCORE 10–25</td></tr>
+          <tr><td style="border:1px solid #aaa;padding:3px 6px;background:#fef9c3;font-weight:700">MEDIUM RISK</td><td style="border:1px solid #aaa;padding:3px 6px">WORK MAY PROCEED, SUPPLEMENTARY CONTROLS MUST BE CONSIDERED – SCORE 5–9</td></tr>
+          <tr><td style="border:1px solid #aaa;padding:3px 6px;background:#dcfce7;font-weight:700">LOW RISK</td><td style="border:1px solid #aaa;padding:3px 6px">WORK MAY PROCEED – SCORE 1–4</td></tr>
+        </table>
+      </div>
+
+      ${allHazards.length === 0 ? '<p style="color:#999;font-size:9pt;padding:10px">No hazards selected.</p>' : `
+      <table style="width:100%;border-collapse:collapse;font-size:8pt">
+        <thead>
+          <tr style="background:#111;color:white">
+            <th style="border:1px solid #666;padding:5px 7px;width:22%;text-align:left">HAZARD IDENTIFIED</th>
+            <th style="border:1px solid #666;padding:5px 7px;width:8%;text-align:center">PERSONS AT RISK</th>
+            <th style="border:1px solid #666;padding:5px 7px;width:12%;text-align:center">CURRENT RISK RATING</th>
+            <th style="border:1px solid #666;padding:5px 7px;width:46%;text-align:left">CONTROL MEASURES TO MINIMISE RISK</th>
+            <th style="border:1px solid #666;padding:5px 7px;width:12%;text-align:center">RESIDUAL RISK</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${allHazards.map((h,i) => {
+            const initBg = h.initial.includes('HIGH') ? '#fecaca' : h.initial.includes('MEDIUM') ? '#fef9c3' : '#dcfce7';
+            const resBg = h.residual.includes('HIGH') ? '#fecaca' : h.residual.includes('MEDIUM') ? '#fef9c3' : '#dcfce7';
+            return `<tr style="${i%2===1?'background:#f9fafb':''}">
+              <td style="border:1px solid #ccc;padding:4px 6px;font-weight:700;vertical-align:top">${h.title}</td>
+              <td style="border:1px solid #ccc;padding:4px 6px;text-align:center;vertical-align:top">${h.persons}</td>
+              <td style="border:1px solid #ccc;padding:4px 6px;text-align:center;font-weight:700;vertical-align:top;background:${initBg}">${h.initial}</td>
+              <td style="border:1px solid #ccc;padding:4px 6px;vertical-align:top;font-size:7.5pt">${h.controls.replace(/\n/g,'<br>')}</td>
+              <td style="border:1px solid #ccc;padding:4px 6px;text-align:center;font-weight:700;vertical-align:top;background:${resBg}">${h.residual}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`}
+
+      <!-- PART B METHOD STATEMENT -->
+      <div style="background:#111;color:white;font-weight:800;font-size:9pt;padding:6px 10px;margin:14px 0 0">PART B – METHOD STATEMENT DETAILING RISK CONTROL MEASURES</div>
+      <div style="border:1px solid #ccc;padding:10px 12px;font-size:8.5pt">
+        <p style="font-weight:700;margin-bottom:6px">JOB SPECIFICATION</p>
+        <p style="margin-bottom:8px">${V('jobspec')}</p>
+        <p style="margin-bottom:8px"><strong>WEIGHTS –</strong> ${V('weights')}</p>
+        ${methodHTML}
+        ${pvLayoutDataURL ? `<div style="margin-top:14px;border-top:1px solid #e8f5ed;padding-top:10px">
+          <p style="font-weight:800;font-size:9pt;color:#1a6b3a;margin-bottom:6px">PV SYSTEM LAYOUT DRAWING</p>
+          <img src="${pvLayoutDataURL}" alt="PV Layout" style="max-width:100%;page-break-inside:avoid;border:1px solid #ddd;display:block">
+          ${V('pvlayout-caption') ? `<p style="font-size:8pt;color:#555;margin-top:4px;text-align:center;font-style:italic">${V('pvlayout-caption')}</p>` : ''}
+        </div>` : ''}
+      </div>
+
+      <!-- ACCESS/EGRESS -->
+      <table style="width:100%;border-collapse:collapse;margin-top:4px;font-size:8.5pt">
+        <tr>
+          <td style="border:1px solid #ccc;padding:5px 8px;background:#e8e8e8;font-weight:700;width:15%;vertical-align:top">ACCESS / EGRESS</td>
+          <td style="border:1px solid #ccc;padding:5px 8px;vertical-align:top">${(V('access-desc')||'ACCESS TO ROOF TO BE CONFIRMED ON SITE.')} ${V('vehicle-access') ? '<br><strong>VEHICLES:</strong> '+V('vehicle-access'):''} ${V('escape-route')? '<br><strong>EMERGENCY ESCAPE:</strong> '+V('escape-route'):''}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #ccc;padding:5px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">PPE REQUIREMENTS</td>
+          <td style="border:1px solid #ccc;padding:5px 8px">THE USE OF THE FOLLOWING PPE WILL BE MANDATORY ON SITE:<br>
+            ${activePPE.map(p=>`<strong>${p.toUpperCase()}</strong>`).join(' &nbsp;|&nbsp; ')}
+            ${V('ppe-notes') ? '<br><em>'+V('ppe-notes')+'</em>' : ''}
+          </td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #ccc;padding:5px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">EMERGENCY PROCEDURES</td>
+          <td style="border:1px solid #ccc;padding:5px 8px;font-size:8pt">
+            <strong>FIRE:</strong> FAMILIARISE YOURSELVES WITH CLIENT'S FIRE PROCEDURE. DO NOT ATTEMPT TO TACKLE FIRE UNLESS TRAINED TO DO SO. ASSEMBLY POINT: ${V('assemblypoint') || 'AS PER SITE INDUCTION'}.<br>
+            <strong>EMERGENCY PROCEDURE:</strong> DIAL 999. STATE WHICH EMERGENCY SERVICE IS REQUIRED. IDENTIFY YOURSELF. STATE SITE LOCATION. GIVE CONTACT DETAILS. ENSURE MESSAGE IS UNDERSTOOD. STANDBY PHONE AND AWAIT FURTHER INSTRUCTION.
+          </td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #ccc;padding:5px 8px;background:#e8e8e8;font-weight:700">FIRST AIDER</td>
+          <td style="border:1px solid #ccc;padding:5px 8px;font-size:8.5pt">
+            <strong>First Aider:</strong> ${V('firstaider')||'TBC – ONSITE'} &nbsp;&nbsp;
+            <strong>First Aid Box:</strong> ${V('firstaidbox')||'COMPANY VEHICLES'} &nbsp;&nbsp;
+            <strong>Emergency Contact (GBR):</strong> ${V('emergcontact')||'Chris Acton – 07718958829'} &nbsp;&nbsp;
+            <strong>Nearest Hospital:</strong> ${V('hospital')||'TBC'}
+          </td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #ccc;padding:5px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">SITE MONITORING</td>
+          <td style="border:1px solid #ccc;padding:5px 8px;font-size:8pt">THE SITE WILL BE KEPT CLEAN AND TIDY AT ALL TIMES. THE SITE WILL BE INSPECTED AT THE END OF EVERY SHIFT BY THE SITE MANAGER/SUPERVISOR/TEAM LEAD WHO WILL CONFIRM THE SITE IS LEFT IN A SAFE AND SECURE STATE. SITE INSPECTIONS BY GREEN BRIDGE RENEWABLES H&amp;S REPRESENTATIVE MAY TAKE PLACE WHILE WORKERS ARE ON SITE.</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #ccc;padding:5px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">WASTE MANAGEMENT</td>
+          <td style="border:1px solid #ccc;padding:5px 8px;font-size:8pt">WASTE TO BE REMOVED FROM SITE AND DISPOSED OF IN A PROPER MANNER. ANY LOOSE MATERIAL REMOVED IS TO BE BAGGED AND RETURNED TO GREEN BRIDGE RENEWABLES FOR CORRECT DISPOSAL.</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #ccc;padding:5px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">SITE WELFARE</td>
+          <td style="border:1px solid #ccc;padding:5px 8px;font-size:8pt">${V('site-welfare') || 'WELFARE FACILITIES AVAILABLE ON SITE – AS PER SITE INDUCTION'}</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #ccc;padding:5px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">SPECIFIC LEGISLATION</td>
+          <td style="border:1px solid #ccc;padding:5px 8px;font-size:7.5pt">MCS 001-01 – INSTALLER CERTIFICATION SCHEME | MIS 3002 – MCS INSTALLATION STANDARD FOR PV | MCS 012 – PRODUCT CERTIFICATION (PITCHED ROOF KITS) | MCS 023 – PAS2030 EQUIVALENCE | IET CODE OF PRACTICE FOR GRID-CONNECTED SOLAR PV SYSTEMS | BS 7671:2018 (18TH EDITION) | BS EN 62446 | BRE DIGEST 489 (WIND LOADS ON ROOF-BASED PV) | BRE DIGEST 495 (MECHANICAL INSTALLATION OF ROOF-MOUNTED PV) | G99 / G98 REQUIREMENTS | HEALTH AND SAFETY AT WORK ACT 1974 | ELECTRICITY AT WORK REGULATIONS 1989 | MANAGEMENT OF H&amp;S AT WORK REGULATIONS 1999 | WORK AT HEIGHT REGULATIONS 2005 | CDM REGULATIONS 2015 | FIRST AID AT WORK REGULATIONS 2013 | PUWER 1998 | PPE REGULATIONS 1992 | MANUAL HANDLING OPERATIONS REGULATIONS 1992</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #ccc;padding:5px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">HSE GUIDANCE</td>
+          <td style="border:1px solid #ccc;padding:5px 8px;font-size:7.5pt">MEMORANDUM OF GUIDANCE ON THE ELECTRICITY AT WORK REGULATIONS 1989 | ELECTRICITY AT WORK: SAFE WORKING PRACTICES – HSG 85 2003</td>
+        </tr>
+        <tr>
+          <td style="border:1px solid #ccc;padding:5px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">REVIEW PROCEDURE</td>
+          <td style="border:1px solid #ccc;padding:5px 8px;font-size:8pt">${V('review-procedure') || 'THIS RAMS WILL BE SUBJECT TO ONGOING REVIEW WITH REGARD TO ITS SUITABILITY IN RESPECT TO CHANGING SITE CONDITIONS, WORK SCOPE AND RISK ASSESSMENT REVIEW. THE SITE SUPERVISOR WILL COMMUNICATE WITH THE PROJECT MANAGER TO ENSURE THAT REQUIRED UPDATES AND MODIFICATIONS ARE CARRIED OUT AND IMPLEMENTED.'}</td>
+        </tr>
+      </table>
+
+      <!-- CONTRACTOR STATEMENT -->
+      <div style="border:1px solid #ccc;padding:10px 12px;margin-top:6px;font-size:8pt">
+        <strong>STATEMENT OF CONTRACTOR'S RESPONSIBILITY</strong><br>
+        THIS METHOD STATEMENT IS PROVIDED TO COVER ONLY THE WORKS INDICATED AND CAN ONLY BE CONSIDERED AS VALIDATED WHEN ALL PERSONNEL INVOLVED IN THE WORKING ACTIVITY HAVE RECEIVED A TOOL BOX TALK WITH A SIGNATURE OBTAINED. THE CONTRACTOR SHALL BE RESPONSIBLE AND SHALL ENSURE THAT ADEQUATE SUPERVISION IS APPLIED TO THE WORK DETAILED WITHIN THIS METHOD STATEMENT AND SHALL ENSURE FULL AND EFFECTIVE COMPLIANCE. IF THERE IS ANY CHANGE IN SCOPE OF THE WORKS OR OF ANY OTHER IMPINGING ACTIVITY THAT MAY CREATE RISK, WORK WILL CEASE AND APPROPRIATE AMENDMENTS WILL BE MADE TO THIS METHOD STATEMENT.<br><br>
+        PRINT NAME: <strong>${V('director')||'CHRIS ACTON'}</strong> &nbsp;&nbsp;&nbsp; POSITION: DIRECTOR &nbsp;&nbsp;&nbsp; DATE: ${V('approvaldate') ? new Date(V('approvaldate')).toLocaleDateString('en-GB') : today}<br><br>
+        RAMS PRODUCED BY: <strong>${V('ramsproducer')||'ANDREW CONNELL'}</strong><br>
+        ${(()=>{const sig=getSigPadDataURL();return sig?`<img src="${sig}" style="height:60px;max-width:280px;display:block;margin-top:4px;border-bottom:1px solid #999" alt="Signature">`:'SIGNED: ___________________________';})()}
+      </div>
+
+      <!-- NOTE: Toolbox Talk is a separate PDF document — print via the Toolbox Talk section -->
+      <div style="margin-top:8px;background:#eff6ff;border:1px solid #bfdbfe;padding:8px 12px;font-size:8pt;color:#1e40af">
+        📋 <strong>Toolbox Talk Record</strong> is a separate document — print it independently from the Toolbox Talk section of this tool.
+      </div>
+
+      <!-- DRA SECTION -->
+      ${(V('dra-site-hazards')||V('dra-triggers')||V('dra-escalation')) ? `
+      <div style="margin-top:8px;page-break-inside:avoid">
+        <div style="background:#111;color:white;font-weight:800;font-size:9pt;padding:5px 10px">DYNAMIC RISK ASSESSMENT (DRA) INFORMATION</div>
+        <table style="width:100%;border-collapse:collapse;font-size:8pt">
+          ${V('dra-site-hazards') ? `<tr><td style="border:1px solid #ccc;padding:4px 8px;background:#e8e8e8;font-weight:700;width:25%;vertical-align:top">Site-Specific Hazards</td><td style="border:1px solid #ccc;padding:4px 8px">${V('dra-site-hazards')}</td></tr>`:''}
+          ${V('dra-induction') ? `<tr><td style="border:1px solid #ccc;padding:4px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">Induction Requirements</td><td style="border:1px solid #ccc;padding:4px 8px">${V('dra-induction')}</td></tr>`:''}
+          ${V('dra-environment') ? `<tr><td style="border:1px solid #ccc;padding:4px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">Environmental Constraints</td><td style="border:1px solid #ccc;padding:4px 8px">${V('dra-environment')}</td></tr>`:''}
+          ${V('dra-triggers') ? `<tr><td style="border:1px solid #ccc;padding:4px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">DRA Trigger Conditions</td><td style="border:1px solid #ccc;padding:4px 8px;font-weight:700;color:#b91c1c">${V('dra-triggers')}</td></tr>`:''}
+          ${V('dra-escalation') ? `<tr><td style="border:1px solid #ccc;padding:4px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">Escalation Contact</td><td style="border:1px solid #ccc;padding:4px 8px">${V('dra-escalation')}</td></tr>`:''}
+        </table>
+      </div>` : ''}
+
+      <!-- COMPETENCE REGISTER -->
+      ${(V('comp-mcs-lead')||V('comp-electrician')) ? `
+      <div style="margin-top:8px;page-break-inside:avoid">
+        <div style="background:#111;color:white;font-weight:800;font-size:9pt;padding:5px 10px">KEY COMPETENCE &amp; CERTIFICATION</div>
+        <table style="width:100%;border-collapse:collapse;font-size:8pt">
+          ${V('comp-mcs-lead') ? `<tr><td style="border:1px solid #ccc;padding:4px 8px;background:#e8e8e8;font-weight:700;width:30%">MCS Lead Installer / Supervisor</td><td style="border:1px solid #ccc;padding:4px 8px">${V('comp-mcs-lead')}</td></tr>`:''}
+          ${V('comp-electrician') ? `<tr><td style="border:1px solid #ccc;padding:4px 8px;background:#e8e8e8;font-weight:700">Electrically Qualified Person</td><td style="border:1px solid #ccc;padding:4px 8px">${V('comp-electrician')}</td></tr>`:''}
+          ${V('comp-notes') ? `<tr><td style="border:1px solid #ccc;padding:4px 8px;background:#e8e8e8;font-weight:700;vertical-align:top">Additional Notes</td><td style="border:1px solid #ccc;padding:4px 8px">${V('comp-notes')}</td></tr>`:''}
+        </table>
+      </div>` : ''}
+
+      <!-- SIGN-OFF TABLE -->
+      <div style="margin-top:8px">
+        <div style="background:#111;color:white;font-weight:800;font-size:9pt;padding:5px 10px;margin-bottom:0">COMPLETION DATE AND SIGNATURE CONFIRMING DISTRIBUTION</div>
+        <table style="width:100%;border-collapse:collapse;font-size:8.5pt">
+          <thead>
+            <tr style="background:#e8e8e8">
+              <th style="border:1px solid #bbb;padding:5px 10px;text-align:left;width:40%">SITE OPERATIVE FULL NAME</th>
+              <th style="border:1px solid #bbb;padding:5px 10px;text-align:left;width:40%">SITE OPERATIVE SIGNATURE</th>
+              <th style="border:1px solid #bbb;padding:5px 10px;text-align:left;width:20%">DATE</th>
+            </tr>
+          </thead>
+          <tbody>${sigRows}</tbody>
+        </table>
+      </div>
+
+      <!-- FOOTER -->
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:7.5pt;color:#666;border-top:1px solid #ccc;padding-top:6px">
+        <span><strong>RAMS Produced By:</strong> ${V('ramsproducer')||'Andy Connell'}</span>
+        <span><strong>Persons at Risk:</strong> V = Visitors/Residents &nbsp; E = Employees &nbsp; P = Public &nbsp; C = Other Contractors</span>
+        <span><strong>Revision:</strong> ${V('version')||'v1'} | Review: ${rdate}</span>
+      </div>
+    </div>
+  `;
+
+  showToast('Preview generated ✓');
+}
+
+// ══════════════════════════════════════════════
+// TOOLBOX TALK — STANDALONE PDF
+// ══════════════════════════════════════════════
+function buildTTKPreview() {
+  const today = new Date().toLocaleDateString('en-GB');
+
+  const checkItems = [
+    { id:'ttk-chk-scope',     label:'Scope of works & job specification' },
+    { id:'ttk-chk-hazards',   label:'Identified hazards and control measures' },
+    { id:'ttk-chk-ppe',       label:'PPE requirements' },
+    { id:'ttk-chk-emergency', label:'Emergency procedures & muster point' },
+    { id:'ttk-chk-access',    label:'Access & egress routes' },
+    { id:'ttk-chk-hospital',  label:'Nearest A&E hospital location' },
+    { id:'ttk-chk-firstaid',  label:'First aider and first aid kit location' },
+    { id:'ttk-chk-permits',   label:'Site rules and permit requirements' },
+    { id:'ttk-chk-dc',        label:'Live DC voltage awareness (PV systems)' },
+    { id:'ttk-chk-wah',       label:'Working at height controls' },
+    { id:'ttk-chk-dra',       label:'Dynamic risk assessment (DRA) process' },
+    { id:'ttk-chk-swa',       label:'Stop Work Authority – any operative can stop' },
+  ];
+
+  const checkHTML = checkItems.map(item => {
+    const checked = document.getElementById(item.id)?.checked;
+    return `<tr>
+      <td style="border:1px solid #ccc;padding:6px 10px;font-size:9pt">${item.label}</td>
+      <td style="border:1px solid #ccc;padding:6px 10px;text-align:center;font-size:13pt;font-weight:900;color:${checked?'#15803d':'#ccc'};width:50px">${checked ? '✓' : '☐'}</td>
+    </tr>`;
+  }).join('');
+
+  let sigRows = '';
+  document.querySelectorAll('#ttk-sig-tbody tr').forEach(tr => {
+    const c = tr.querySelectorAll('input');
+    sigRows += `<tr>
+      <td style="border:1px solid #bbb;padding:16px 8px;font-size:9pt">${c[0]?.value||''}</td>
+      <td style="border:1px solid #bbb;padding:16px 8px;font-size:9pt">${c[1]?.value||''}</td>
+      <td style="border:1px solid #bbb;padding:16px 8px;font-size:9pt">${c[2]?.value||''}</td>
+      <td style="border:1px solid #bbb;padding:16px 8px;font-size:9pt">${c[3]?.value||''}</td>
+    </tr>`;
+  });
+
+  let dtDisplay = '';
+  const dtVal = V('ttk-datetime');
+  if (dtVal) {
+    const dt = new Date(dtVal);
+    dtDisplay = dt.toLocaleDateString('en-GB') + ' at ' + dt.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+  }
+
+  const logoHTML = window._logoDataURL
+    ? `<img src="${window._logoDataURL}" style="height:50px;width:auto;display:block" alt="Logo">`
+    : `<div style="font-size:18pt;font-weight:900;color:#1a6b3a;letter-spacing:-0.5px">GreenBridge Renewables</div>`;
+
+  const selectedHazardNames = [...state.selectedHazards]
+    .map(id => (HAZARDS.find(h => h.id === id) || {}).title)
+    .filter(Boolean);
+
+  return `<div style="font-family:Arial,sans-serif;font-size:10pt;line-height:1.45;padding:20px;max-width:210mm;margin:0 auto">
+
+    <!-- HEADER -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #1a6b3a;padding-bottom:10px;margin-bottom:12px">
+      <div>${logoHTML}<div style="font-size:7.5pt;color:#666;margin-top:3px">MCS Certified Commercial Solar PV Installer</div></div>
+      <div style="text-align:right;font-size:8pt;color:#555">
+        <div>Job Ref: <strong>${V('jobnum')||'—'}</strong></div>
+        <div>Date: ${today}</div>
+      </div>
+    </div>
+
+    <!-- TITLE -->
+    <div style="background:#111;color:white;font-size:13pt;font-weight:900;text-align:center;padding:9px;letter-spacing:0.5px;margin-bottom:12px">
+      TOOLBOX TALK RECORD – PRE-START BRIEFING
+    </div>
+
+    <!-- PROJECT INFO -->
+    <table style="width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:12px">
+      <tr>
+        <td style="background:#e8e8e8;border:1px solid #bbb;padding:5px 8px;font-weight:700;width:22%">Project / Site</td>
+        <td style="border:1px solid #bbb;padding:5px 8px;font-weight:700;width:28%">${V('project')||'—'}</td>
+        <td style="background:#e8e8e8;border:1px solid #bbb;padding:5px 8px;font-weight:700;width:22%">Job Number</td>
+        <td style="border:1px solid #bbb;padding:5px 8px;width:28%">${V('jobnum')||'—'}</td>
+      </tr>
+      <tr>
+        <td style="background:#e8e8e8;border:1px solid #bbb;padding:5px 8px;font-weight:700">Site Address</td>
+        <td colspan="3" style="border:1px solid #bbb;padding:5px 8px">${V('address')||'—'}</td>
+      </tr>
+      <tr>
+        <td style="background:#e8e8e8;border:1px solid #bbb;padding:5px 8px;font-weight:700">Delivered By</td>
+        <td style="border:1px solid #bbb;padding:5px 8px;font-weight:700">${V('ttk-deliveredby')||'—'}</td>
+        <td style="background:#e8e8e8;border:1px solid #bbb;padding:5px 8px;font-weight:700">Date &amp; Time</td>
+        <td style="border:1px solid #bbb;padding:5px 8px">${dtDisplay||'—'}</td>
+      </tr>
+      <tr>
+        <td style="background:#e8e8e8;border:1px solid #bbb;padding:5px 8px;font-weight:700">Location</td>
+        <td colspan="3" style="border:1px solid #bbb;padding:5px 8px">${V('ttk-location')||'—'}</td>
+      </tr>
+    </table>
+
+    <!-- KEY POINTS COVERED -->
+    <div style="font-weight:800;font-size:10pt;color:#1a6b3a;border-bottom:2px solid #1a6b3a;padding-bottom:3px;margin-bottom:6px">KEY POINTS COVERED IN THIS BRIEFING</div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:12px">
+      <thead><tr style="background:#1a6b3a;color:white">
+        <th style="border:1px solid #555;padding:5px 10px;text-align:left;font-size:8.5pt">Topic</th>
+        <th style="border:1px solid #555;padding:5px 10px;text-align:center;font-size:8.5pt;width:60px">Covered</th>
+      </tr></thead>
+      <tbody>${checkHTML}</tbody>
+    </table>
+
+    <!-- HAZARDS SUMMARY -->
+    ${selectedHazardNames.length > 0 ? `
+    <div style="font-weight:800;font-size:10pt;color:#1a6b3a;border-bottom:2px solid #1a6b3a;padding-bottom:3px;margin-bottom:6px">HAZARDS IDENTIFIED FOR THIS PROJECT</div>
+    <div style="border:1px solid #ccc;padding:8px 10px;margin-bottom:12px;background:#fafafa">
+      ${selectedHazardNames.map(n => `<span style="display:inline-block;background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:4px;padding:2px 8px;margin:2px;font-size:8pt;font-weight:600">⚠ ${n}</span>`).join('')}
+      <div style="font-size:8pt;color:#666;margin-top:6px">Full hazard detail, risk ratings, and control measures are in the RAMS document. All operatives must have read and understood the RAMS before signing below.</div>
+    </div>` : ''}
+
+    <!-- EMERGENCY QUICK REF -->
+    <div style="font-weight:800;font-size:10pt;color:#1a6b3a;border-bottom:2px solid #1a6b3a;padding-bottom:3px;margin-bottom:6px">EMERGENCY QUICK REFERENCE</div>
+    <table style="width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:12px">
+      <tr>
+        <td style="background:#fee2e2;border:1px solid #fecaca;padding:5px 8px;font-weight:700;width:25%">🚨 Emergency Services</td>
+        <td style="border:1px solid #ccc;padding:5px 8px;font-weight:900;font-size:13pt;color:#b91c1c">999</td>
+        <td style="background:#e8e8e8;border:1px solid #ccc;padding:5px 8px;font-weight:700;width:22%">GBR Emergency</td>
+        <td style="border:1px solid #ccc;padding:5px 8px">${V('emergcontact')||'Chris Acton – 07718 958829'}</td>
+      </tr>
+      <tr>
+        <td style="background:#e8e8e8;border:1px solid #ccc;padding:5px 8px;font-weight:700">🏥 Nearest A&amp;E</td>
+        <td colspan="3" style="border:1px solid #ccc;padding:5px 8px;font-weight:700;color:#1a6b3a">${V('hospital')||'See RAMS document'}</td>
+      </tr>
+      <tr>
+        <td style="background:#e8e8e8;border:1px solid #ccc;padding:5px 8px;font-weight:700">🩹 First Aider</td>
+        <td style="border:1px solid #ccc;padding:5px 8px">${V('firstaider')||'See RAMS'}</td>
+        <td style="background:#e8e8e8;border:1px solid #ccc;padding:5px 8px;font-weight:700">📦 First Aid Box</td>
+        <td style="border:1px solid #ccc;padding:5px 8px">${V('firstaidbox')||'Company Vehicles'}</td>
+      </tr>
+      <tr>
+        <td style="background:#e8e8e8;border:1px solid #ccc;padding:5px 8px;font-weight:700">🔥 Fire Assembly</td>
+        <td colspan="3" style="border:1px solid #ccc;padding:5px 8px">${V('assemblypoint')||'As per site induction'}</td>
+      </tr>
+    </table>
+
+    <!-- STOP WORK AUTHORITY BOX -->
+    <div style="background:#fef9c3;border:2px solid #f59e0b;border-radius:6px;padding:10px 14px;margin-bottom:12px">
+      <div style="font-weight:900;font-size:10.5pt;color:#92400e;margin-bottom:5px">⚠️ STOP WORK AUTHORITY — ALL OPERATIVES</div>
+      <div style="font-size:8.5pt;color:#78350f;line-height:1.6">
+        Every operative on this project has the <strong>authority and the duty</strong> to stop work immediately if they identify any hazard not covered by the RAMS, or if site conditions change in a way that makes continuing unsafe.<br>
+        <strong>No operative will face disciplinary action for stopping work in good faith.</strong><br>
+        Work must not resume until a Dynamic Risk Assessment (DRA) has been completed, documented, and agreed with the GBR site supervisor or project manager.
+      </div>
+    </div>
+
+    ${V('ttk-notes') ? `
+    <div style="font-weight:800;font-size:10pt;color:#1a6b3a;border-bottom:2px solid #1a6b3a;padding-bottom:3px;margin-bottom:6px">BRIEFING NOTES</div>
+    <div style="border:1px solid #ccc;padding:8px 10px;font-size:9pt;margin-bottom:12px;background:#f9fafb">${V('ttk-notes')}</div>` : ''}
+
+    <!-- SIGNATURE TABLE -->
+    <div style="font-weight:800;font-size:10pt;color:#1a6b3a;border-bottom:2px solid #1a6b3a;padding-bottom:3px;margin-bottom:6px">
+      OPERATIVE SIGN-OFF — I CONFIRM I HAVE RECEIVED AND UNDERSTOOD THIS TOOLBOX TALK
+    </div>
+    <div style="font-size:8pt;color:#555;margin-bottom:6px">By signing, each operative confirms they attended this briefing, understand the hazards and controls, understand their Stop Work Authority, and are fit and competent to carry out the works.</div>
+    <table style="width:100%;border-collapse:collapse">
+      <thead><tr style="background:#1a6b3a;color:white">
+        <th style="border:1px solid #555;padding:6px 8px;text-align:left;font-size:8.5pt;width:28%">Full Name (Print)</th>
+        <th style="border:1px solid #555;padding:6px 8px;text-align:left;font-size:8.5pt;width:32%">Signature</th>
+        <th style="border:1px solid #555;padding:6px 8px;text-align:left;font-size:8.5pt;width:18%">Date</th>
+        <th style="border:1px solid #555;padding:6px 8px;text-align:left;font-size:8.5pt;width:22%">Company</th>
+      </tr></thead>
+      <tbody>${sigRows}</tbody>
+    </table>
+
+    <!-- FOOTER -->
+    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:7.5pt;color:#888;border-top:1px solid #ccc;padding-top:5px">
+      <span>GreenBridge Renewables Ltd — MCS Certified</span>
+      <span>Job Ref: ${V('jobnum')||'—'} | ${V('project')||'—'}</span>
+      <span>Printed: ${today} — Retain for minimum 3 years</span>
+    </div>
+
+  </div>`;
+}
+
+function printToolboxTalk() {
+  const content = buildTTKPreview();
+  const filename = getRAMSFilename() + '_ToolboxTalk';
+  printInIframe(content, 'landscape', filename);
+}
+
+function generateAndPrint() {
+  buildAndPreview();
+  setTimeout(() => {
+    const content = document.getElementById('preview-frame').innerHTML;
+    const filename = getRAMSFilename();
+    printInIframe(content, 'landscape', filename);
+  }, 500);
+}
+
+function getRAMSFilename() {
+  const jobRef = (document.getElementById('jobnum')?.value || 'RAMS').trim();
+  const proj   = (document.getElementById('project')?.value || 'Project').trim();
+  const ver    = (document.getElementById('version')?.value || 'v1').trim();
+  return `${jobRef}_${proj}_RAMS_${ver}`.replace(/\s+/g,'_').replace(/[^\w\-_]/g,'');
+}
+
+function printInIframe(bodyContent, orientation, filename) {
+  const existing = document.getElementById('_print_iframe');
+  if (existing) existing.remove();
+
+  const docTitle = (filename || getRAMSFilename()).replace(/[^\w\-_ ]/g, '').trim();
+
+  // Set the PARENT page title — browsers use this for the PDF save filename
+  const originalTitle = document.title;
+  document.title = docTitle;
+
+  const iframe = document.createElement('iframe');
+  iframe.id = '_print_iframe';
+  iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1200px;height:900px;border:none;visibility:hidden;';
+  document.body.appendChild(iframe);
+
+  const doc = iframe.contentWindow.document;
+  doc.open();
+  doc.write(`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>${docTitle}</title>
+<style>
+  @page { size: A4 ${orientation||'landscape'}; margin: 10mm; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.4; margin: 0; padding: 0; background: white; }
+  table { border-collapse: collapse; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>${bodyContent}</body>
+</html>`);
+  doc.close();
+
+  setTimeout(() => {
+    try {
+      iframe.contentWindow.document.title = docTitle;
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    } catch(e) {
+      console.warn('iframe print failed:', e);
+    }
+    // Restore parent title after print dialog opens
+    setTimeout(() => {
+      document.title = originalTitle;
+      try { iframe.remove(); } catch(e) {}
+    }, 3000);
+  }, 600);
+}
+
+// ══════════════════════════════════════════════
+// LOGO UPLOAD
+// ══════════════════════════════════════════════
+function handleLogoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    window._logoDataURL = e.target.result;
+    const img = document.getElementById('header-logo-img');
+    const placeholder = document.getElementById('header-logo-placeholder');
+    if (img) { img.src = window._logoDataURL; img.style.display = 'block'; }
+    if (placeholder) placeholder.style.display = 'none';
+    showToast('Logo uploaded ✓');
+  };
+  reader.readAsDataURL(file);
+}
+let pvLayoutDataURL = null;
+
+function handlePVLayout(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    pvLayoutDataURL = e.target.result;
+    document.getElementById('pvlayout-img').src = pvLayoutDataURL;
+    document.getElementById('pvlayout-preview').style.display = 'block';
+    document.getElementById('pvlayout-caption-wrap').style.display = 'block';
+    document.getElementById('pvlayout-clear').style.display = 'inline-flex';
+    document.getElementById('pvlayout-filename').textContent = file.name + ' (' + (file.size/1024).toFixed(0) + ' KB)';
+    showToast('PV layout uploaded ✓');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearPVLayout() {
+  pvLayoutDataURL = null;
+  document.getElementById('pvlayout-input').value = '';
+  document.getElementById('pvlayout-img').src = '';
+  document.getElementById('pvlayout-preview').style.display = 'none';
+  document.getElementById('pvlayout-caption-wrap').style.display = 'none';
+  document.getElementById('pvlayout-clear').style.display = 'none';
+  document.getElementById('pvlayout-filename').textContent = '';
+  showToast('PV layout removed');
+}
+
+// ══════════════════════════════════════════════
+// JSON SAVE / LOAD
+// ══════════════════════════════════════════════
+function collectAllFormData() {
+  const fields = ['client','jobnum','project','address','location','descworks','assessdate','reviewdate',
+    'startdate','finishdate','workhours','sitecontact','sitecontactmob','scaffold','suppliers',
+    'structtype','landuse','producedby','approvedby','personnel','panelweight','inverterdetail',
+    'systemsize','liftingmethod','other-mount-text','jobspec','weights','access-desc','vehicle-access',
+    'escape-route','ppe-notes','firstaider','firstaidbox','hospital','emergcontact','siteemerg',
+    'assemblypoint','site-welfare','review-procedure','hs-responsibility',
+    'comp-sssts','comp-sssts2',
+    'director','ramsproducer','approvaldate','version','pvlayout-caption'];
+  const data = {};
+  fields.forEach(id => { const el = document.getElementById(id); if (el) data[id] = el.value; });
+
+  // toggles
+  data._state = {
+    jobtype: state.jobtype,
+    rooftype: state.rooftype,
+    mountsys: state.mountsys,
+    heightaccess: state.heightaccess,
+    selectedHazards: [...state.selectedHazards],
+    ppeItems: [...state.ppeItems],
+  };
+
+  // method sections
+  const methodSecs = [];
+  document.querySelectorAll('#method-sections-container .method-section').forEach(sec => {
+    const titleEl = sec.querySelector('.method-section-title, .method-section-title-input');
+    const title = titleEl ? (titleEl.value || titleEl.textContent).trim() : '';
+    const steps = [];
+    sec.querySelectorAll('.step-text textarea').forEach(ta => steps.push(ta.value));
+    methodSecs.push({ title, steps });
+  });
+  data._methodSections = methodSecs;
+
+  // custom hazards
+  const customH = [];
+  document.querySelectorAll('[id^="ch-title-"]').forEach(el => {
+    const idNum = el.id.replace('ch-title-', '');
+    customH.push({
+      title: el.value,
+      persons: document.getElementById('ch-persons-' + idNum)?.value || '',
+      controls: document.getElementById('ch-controls-' + idNum)?.value || '',
+      initial: document.getElementById('ch-initial-' + idNum)?.value || 'MEDIUM 9',
+      residual: document.getElementById('ch-residual-' + idNum)?.value || 'LOW 4',
+    });
+  });
+  data._customHazards = customH;
+
+  // sig table
+  const sigRows = [];
+  document.querySelectorAll('#sig-tbody tr').forEach(tr => {
+    const cells = tr.querySelectorAll('input');
+    sigRows.push([cells[0]?.value||'', cells[1]?.value||'', cells[2]?.value||'']);
+  });
+  data._sigRows = sigRows;
+
+  // PV layout image
+  if (pvLayoutDataURL) data._pvLayoutDataURL = pvLayoutDataURL;
+  if (window._logoDataURL) data._logoDataURL = window._logoDataURL;
+  const sigData = getSigPadDataURL();
+  if (sigData) data._producerSig = sigData;
+
+  return data;
+}
+
+function saveJSON() {
+  const data = collectAllFormData();
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = getRAMSFilename() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('RAMS saved as JSON ✓');
+}
+
+function loadJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      restoreFromData(data);
+      showToast('RAMS loaded successfully ✓');
+    } catch(err) {
+      alert('Error loading JSON: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function restoreFromData(data) {
+  // Simple fields
+  Object.keys(data).forEach(key => {
+    if (key.startsWith('_')) return;
+    const el = document.getElementById(key);
+    if (el) el.value = data[key];
+  });
+
+  // State toggles
+  if (data._state) {
+    const s = data._state;
+    if (s.jobtype) {
+      state.jobtype = s.jobtype;
+      document.querySelectorAll('#jobtypegroup .toggle-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('onclick')?.includes("'jobtype','"+s.jobtype+"'"));
+      });
+    }
+    if (s.rooftype) {
+      state.rooftype = s.rooftype;
+      // Find and click the correct roof button to trigger compat filter
+      document.querySelectorAll('#rooftypegroup .toggle-btn').forEach(b => {
+        const onclick = b.getAttribute('onclick') || '';
+        const rv = (onclick.match(/setRoofType\('([^']+)'/) || [])[1];
+        if (rv === s.rooftype) {
+          b.classList.add('active');
+          // Trigger compat filter without changing state.mountsys
+          const compat = ROOF_MOUNT_COMPAT[s.rooftype] || [];
+          document.querySelectorAll('#mountsysgroup .toggle-btn').forEach(mb => {
+            const mo = mb.getAttribute('onclick') || '';
+            const mv = (mo.match(/'mountsys','([^']+)'/) || [])[1];
+            if (compat.includes(mv)) { mb.classList.add('compat-highlight'); mb.classList.remove('compat-dim'); }
+            else { mb.classList.remove('compat-highlight'); mb.classList.add('compat-dim'); }
+          });
+        } else {
+          b.classList.remove('active');
+        }
+      });
+    }
+    if (s.mountsys) {
+      state.mountsys = s.mountsys;
+      document.querySelectorAll('#mountsysgroup .toggle-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('onclick')?.includes("'mountsys','"+s.mountsys+"'"));
+      });
+      document.getElementById('other-mount-field').style.display = s.mountsys === 'other-mount' ? 'flex' : 'none';
+    }
+    if (s.heightaccess) {
+      state.heightaccess = s.heightaccess;
+      document.querySelectorAll('#heightaccessgroup .toggle-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('onclick')?.includes("'heightaccess','"+s.heightaccess+"'"));
+      });
+    }
+    if (s.selectedHazards) {
+      state.selectedHazards = new Set(s.selectedHazards);
+      document.querySelectorAll('.hazard-card').forEach(card => {
+        card.classList.toggle('selected', state.selectedHazards.has(card.dataset.id));
+      });
+    }
+    if (s.ppeItems) {
+      state.ppeItems = new Set(s.ppeItems);
+      document.querySelectorAll('.ppe-item').forEach(item => {
+        const cb = item.querySelector('input[type=checkbox]');
+        if (!cb) return;
+        const id = cb.id.replace('ppe-','');
+        const checked = state.ppeItems.has(id);
+        cb.checked = checked;
+        item.classList.toggle('checked', checked);
+      });
+    }
+  }
+
+  // Method sections — rebuild
+  if (data._methodSections && data._methodSections.length) {
+    const container = document.getElementById('method-sections-container');
+    container.innerHTML = '';
+    Object.keys(stepCounters).forEach(k => delete stepCounters[k]);
+    data._methodSections.forEach((sec, si) => {
+      const isBuiltin = !isNaN(parseInt(si));
+      const secDiv = document.createElement('div');
+      secDiv.className = 'method-section';
+      if (isBuiltin) {
+        secDiv.innerHTML = `<div class="method-section-title">${sec.title}</div><div class="method-steps" id="steps-${si}"></div><button class="btn-add-step" onclick="addStep(${si})">＋ Add Step</button>`;
+      } else {
+        secDiv.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><input type="text" placeholder="Section title" style="flex:1;font-weight:700;font-size:12px" class="method-section-title-input" value="${sec.title.replace(/"/g,'&quot;')}"><button class="btn-remove" onclick="this.closest('.method-section').remove()">✕ Remove Section</button></div><div class="method-steps" id="steps-${si}"></div><button class="btn-add-step" onclick="addStep('${si}')">＋ Add Step</button>`;
+      }
+      container.appendChild(secDiv);
+      sec.steps.forEach(step => addStepWithText(si, step));
+    });
+  }
+
+  // Custom hazards — rebuild
+  if (data._customHazards && data._customHazards.length) {
+    document.getElementById('custom-hazards-container').innerHTML = '';
+    customHazardCount = 0;
+    data._customHazards.forEach(h => {
+      addCustomHazard();
+      const id = customHazardCount - 1;
+      document.getElementById('ch-title-'+id).value = h.title;
+      document.getElementById('ch-persons-'+id).value = h.persons;
+      document.getElementById('ch-controls-'+id).value = h.controls;
+      document.getElementById('ch-initial-'+id).value = h.initial;
+      document.getElementById('ch-residual-'+id).value = h.residual;
+    });
+  }
+
+  // Sig table
+  if (data._sigRows && data._sigRows.length) {
+    const tbody = document.getElementById('sig-tbody');
+    tbody.innerHTML = '';
+    data._sigRows.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><input type="text" value="${row[0]||''}"></td><td><input type="text" value="${row[1]||''}"></td><td><input type="text" value="${row[2]||''}"></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // PV layout
+  if (data._pvLayoutDataURL) {
+    pvLayoutDataURL = data._pvLayoutDataURL;
+    document.getElementById('pvlayout-img').src = pvLayoutDataURL;
+    document.getElementById('pvlayout-preview').style.display = 'block';
+    document.getElementById('pvlayout-caption-wrap').style.display = 'block';
+    document.getElementById('pvlayout-clear').style.display = 'inline-flex';
+    document.getElementById('pvlayout-filename').textContent = 'Loaded from saved file';
+  }
+  if (data._logoDataURL) {
+    window._logoDataURL = data._logoDataURL;
+    const img = document.getElementById('header-logo-img');
+    const placeholder = document.getElementById('header-logo-placeholder');
+    if (img) { img.src = window._logoDataURL; img.style.display = 'block'; }
+    if (placeholder) placeholder.style.display = 'none';
+  }
+  if (data._producerSig) {
+    // Use setTimeout to ensure the sig-pad canvas exists (may be on a different panel)
+    setTimeout(() => restoreSigPad(data._producerSig), 100);
+  }
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+// ══════════════════════════════════════════════
+// SIGNATURE PAD
+// ══════════════════════════════════════════════
+let _sigPadDrawing = false;
+let _sigPadEmpty = true;
+
+function initSigPad() {
+  const canvas = document.getElementById('sig-pad-canvas');
+  if (!canvas) return;
+
+  // Make canvas resolution match its CSS display size
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    // Save existing drawing
+    const imgData = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // Restore drawing at new scale (best effort)
+    try { ctx.putImageData(imgData, 0, 0); } catch(e) {}
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  function getCtx() { return canvas.getContext('2d'); }
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = (canvas.width / (window.devicePixelRatio || 1)) / rect.width;
+    const scaleY = (canvas.height / (window.devicePixelRatio || 1)) / rect.height;
+    if (e.touches) {
+      return {
+        x: (e.touches[0].clientX - rect.left) * scaleX,
+        y: (e.touches[0].clientY - rect.top) * scaleY
+      };
+    }
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  function startDraw(e) {
+    e.preventDefault();
+    _sigPadDrawing = true;
+    const pos = getPos(e);
+    const ctx = getCtx();
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+    const ph = document.getElementById('sig-pad-placeholder');
+    if (ph) ph.style.display = 'none';
+  }
+
+  function draw(e) {
+    if (!_sigPadDrawing) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    const ctx = getCtx();
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+    _sigPadEmpty = false;
+    const status = document.getElementById('sig-pad-status');
+    if (status) status.textContent = '✓ Signature captured';
+  }
+
+  function endDraw(e) {
+    if (_sigPadDrawing) {
+      _sigPadDrawing = false;
+      getCtx().closePath();
+    }
+  }
+
+  // Mouse events
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('mouseleave', endDraw);
+  // Touch events
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', draw, { passive: false });
+  canvas.addEventListener('touchend', endDraw);
+}
+
+function clearSigPad() {
+  const canvas = document.getElementById('sig-pad-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  _sigPadEmpty = true;
+  const ph = document.getElementById('sig-pad-placeholder');
+  if (ph) ph.style.display = 'block';
+  const status = document.getElementById('sig-pad-status');
+  if (status) status.textContent = '';
+}
+
+function getSigPadDataURL() {
+  if (_sigPadEmpty) return null;
+  const canvas = document.getElementById('sig-pad-canvas');
+  return canvas ? canvas.toDataURL('image/png') : null;
+}
+
+function restoreSigPad(dataURL) {
+  if (!dataURL) return;
+  const canvas = document.getElementById('sig-pad-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const img = new Image();
+  img.onload = () => {
+    ctx.drawImage(img, 0, 0);
+    _sigPadEmpty = false;
+    const ph = document.getElementById('sig-pad-placeholder');
+    if (ph) ph.style.display = 'none';
+    const status = document.getElementById('sig-pad-status');
+    if (status) status.textContent = '✓ Signature loaded';
+  };
+  img.src = dataURL;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initHazardGrid();
+  initPPE();
+  initSigTable();
+  initTTKTable();
+  initSigPad();
+  // Set today's date as default for assessment date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('assessdate').value = today;
+  // Set review date to 6 months out
+  const review = new Date(); review.setMonth(review.getMonth()+6);
+  document.getElementById('reviewdate').value = review.toISOString().split('T')[0];
+});
+</script>
+</body>
+</html>
